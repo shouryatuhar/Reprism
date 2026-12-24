@@ -11,7 +11,7 @@ export function Logo({ className = "h-8 w-8" }: { className?: string }) {
 
 export function Wordmark() {
   return (
-    <span className="inline-flex items-center gap-2 font-medium tracking-tight">
+    <span className="inline-flex items-center gap-2 whitespace-nowrap font-medium tracking-tight">
       <Logo className="h-7 w-7 text-[var(--violet)]" />
       Reprism
     </span>

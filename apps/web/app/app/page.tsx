@@ -32,15 +32,15 @@ export default async function DashboardPage() {
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
-          <p className="text-sm muted">Projects</p>
+          <p className="text-sm ice">Projects</p>
           <p className="mt-2 text-3xl">{projects?.length ?? 0}</p>
         </Card>
         <Card>
-          <p className="text-sm muted">Reports</p>
+          <p className="text-sm accent">Reports</p>
           <p className="mt-2 text-3xl">{reportCount ?? 0}</p>
         </Card>
         <Card>
-          <p className="text-sm muted">Open</p>
+          <p className="text-sm mint">Open</p>
           <p className="mt-2 text-3xl">{openCount ?? 0}</p>
         </Card>
       </div>

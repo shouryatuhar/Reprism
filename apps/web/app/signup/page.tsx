@@ -35,7 +35,7 @@ export default function SignupPage() {
   return (
     <>
       <SiteHeader />
-      <Card className="mx-auto mt-16 w-full max-w-md">
+      <Card className="mx-auto mt-16 w-[calc(100%-2rem)] max-w-md">
         <h1 className="text-2xl font-semibold">Create an account</h1>
         <form className="mt-6 space-y-3" onSubmit={onSubmit}>
           <label className="block text-sm">

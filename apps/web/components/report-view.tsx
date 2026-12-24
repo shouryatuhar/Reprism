@@ -18,7 +18,7 @@ export function ReportView({ bundle, publicView = false }: { bundle: Bundle; pub
     <div className="space-y-4">
       <div>
         <p className="text-sm muted">{bundle.project?.name || "Shared report"}</p>
-        <h1 className="text-3xl font-semibold">{report.title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{report.title}</h1>
         <div className="mt-2 flex flex-wrap gap-2">
           <Badge>{SEVERITY_LABELS[report.severity as keyof typeof SEVERITY_LABELS]}</Badge>
           <Badge>{REPORT_STATUS_LABELS[report.status as keyof typeof REPORT_STATUS_LABELS]}</Badge>

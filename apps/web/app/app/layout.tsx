@@ -11,23 +11,23 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!data.user) redirect("/login");
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
-      <aside className="border-b border-[var(--line)] glass md:border-b-0 md:border-r">
+    <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]">
+      <aside className="border-b border-[var(--line)] glass-strong md:border-b-0 md:border-r">
         <div className="flex items-center justify-between p-4">
-          <Link href="/app">
+          <Link href="/app" className="shrink-0">
             <Wordmark />
           </Link>
           <ThemeToggle />
         </div>
-        <nav className="flex flex-col gap-1 px-3 pb-4 text-sm">
-          <Link className="rounded-lg px-3 py-2 hover:bg-white/5" href="/app">Overview</Link>
-          <Link className="rounded-lg px-3 py-2 hover:bg-white/5" href="/app/projects">Projects</Link>
-          <Link className="rounded-lg px-3 py-2 hover:bg-white/5" href="/app/settings">Settings</Link>
-          <Link className="rounded-lg px-3 py-2 hover:bg-white/5" href="/app/onboarding">Onboarding</Link>
+        <nav className="flex flex-wrap gap-1 px-3 pb-4 text-sm md:flex-col">
+          <Link className="whitespace-nowrap rounded-lg px-3 py-2 hover:bg-white/5" href="/app">Overview</Link>
+          <Link className="whitespace-nowrap rounded-lg px-3 py-2 hover:bg-white/5" href="/app/projects">Projects</Link>
+          <Link className="whitespace-nowrap rounded-lg px-3 py-2 hover:bg-white/5" href="/app/settings">Settings</Link>
+          <Link className="whitespace-nowrap rounded-lg px-3 py-2 hover:bg-white/5" href="/app/onboarding">Onboarding</Link>
           <LogoutButton />
         </nav>
       </aside>
-      <div className="p-6">{children}</div>
+      <div className="p-4 sm:p-6">{children}</div>
     </div>
   );
 }

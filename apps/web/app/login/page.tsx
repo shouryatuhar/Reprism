@@ -62,9 +62,11 @@ export default function LoginPage() {
   return (
     <>
       <SiteHeader />
-      <Suspense>
-        <LoginForm />
-      </Suspense>
+      <div className="px-4 pb-16">
+        <Suspense>
+          <LoginForm />
+        </Suspense>
+      </div>
     </>
   );
 }

@@ -10,8 +10,8 @@ export function Button({
     <button
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:opacity-50",
-        variant === "primary" && "bg-[var(--violet)] text-white hover:opacity-90",
-        variant === "ghost" && "glass hover:bg-white/10",
+        variant === "primary" && "bg-[var(--violet)] text-white shadow-[0_8px_24px_rgba(139,124,255,0.22)] hover:opacity-90",
+        variant === "ghost" && "glass hover:border-[var(--line-strong)]",
         variant === "danger" && "bg-[var(--danger)] text-white",
         className,
       )}
@@ -25,7 +25,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
     <input
       {...props}
       className={cn(
-        "w-full rounded-lg border border-[var(--line)] bg-transparent px-3 py-2 text-sm",
+        "mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg-elev-strong)] px-3 py-2 text-sm text-[var(--text)]",
         props.className,
       )}
     />
@@ -37,7 +37,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
     <textarea
       {...props}
       className={cn(
-        "w-full rounded-lg border border-[var(--line)] bg-transparent px-3 py-2 text-sm",
+        "mt-1 w-full rounded-lg border border-[var(--line)] bg-[var(--bg-elev-strong)] px-3 py-2 text-sm text-[var(--text)]",
         props.className,
       )}
     />
@@ -50,7 +50,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 
 export function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full border border-[var(--line)] px-2 py-0.5 text-xs muted">
+    <span className="rounded-full border border-[var(--line)] bg-[var(--bg-elev)] px-2 py-0.5 text-xs muted">
       {children}
     </span>
   );

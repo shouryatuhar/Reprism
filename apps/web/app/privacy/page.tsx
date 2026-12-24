@@ -4,7 +4,8 @@ export default function PrivacyPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-4 py-12 space-y-4">
+      <main className="mx-auto max-w-3xl px-4 py-12">
+        <div className="glass rounded-2xl p-6 space-y-4">
         <h1 className="text-3xl font-semibold">Privacy</h1>
         <p className="muted">
           Reprism records a bug only during an explicit session on the tab you select. Capture includes
@@ -20,6 +21,7 @@ export default function PrivacyPage() {
           Reports are private by default. Share links use unguessable tokens stored as hashes. You can
           revoke a link and delete your account data from settings.
         </p>
+        </div>
       </main>
       <SiteFooter />
     </>

@@ -20,7 +20,7 @@ export default function HomePage() {
             <p className="text-sm accent">Browser bug reproduction</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">{TAGLINE}</h1>
             <p className="mt-4 text-lg muted">{SUPPORTING_LINE}</p>
-            <div className="mt-8 flex gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/signup" className="rounded-lg bg-[var(--violet)] px-4 py-2 text-white">
                 Start recording
               </Link>
@@ -29,17 +29,19 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <Card>
-            <p className="text-xs muted">Report preview</p>
-            <h2 className="mt-2 text-xl font-medium">Checkout returns 500</h2>
-            <p className="mt-2 text-sm muted">Expected 200. Actual 500. Console: Checkout failed.</p>
-            <ol className="mt-4 space-y-2 text-sm">
-              <li>1. Add Aurora desk lamp to cart</li>
-              <li>2. Open checkout</li>
-              <li>3. Submit Pay now</li>
-            </ol>
-            <p className="mt-4 text-xs muted">POST /api/checkout → 500 · 1280×800 · Chrome</p>
-          </Card>
+          <div className="glass-strong rounded-[28px] p-2">
+            <Card className="rounded-[22px]">
+              <p className="text-xs ice">Report preview</p>
+              <h2 className="mt-2 text-xl font-medium">Checkout returns 500</h2>
+              <p className="mt-2 text-sm muted">Expected 200. Actual 500. Console: Checkout failed.</p>
+              <ol className="mt-4 space-y-2 text-sm">
+                <li>1. Add Aurora desk lamp to cart</li>
+                <li>2. Open checkout</li>
+                <li>3. Submit Pay now</li>
+              </ol>
+              <p className="mt-4 text-xs muted">POST /api/checkout → 500 · 1280×800 · Chrome</p>
+            </Card>
+          </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-12">

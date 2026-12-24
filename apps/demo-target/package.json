@@ -1,0 +1,13 @@
+{
+  "name": "@reprism/demo-target",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node -e \"console.log('demo-target has no compile step')\"",
+    "lint": "node -e \"console.log('ok')\"",
+    "typecheck": "node -e \"console.log('ok')\"",
+    "test": "node --test test/demo.test.mjs"
+  }
+}

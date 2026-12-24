@@ -13,7 +13,7 @@ type Bundle = {
   runs?: any[];
 };
 
-const panes = ["console", "network", "screenshots"] as const;
+const panes = ["all", "console", "network", "screenshots"] as const;
 
 function formatTime(value?: string) {
   if (!value) return "—";
@@ -47,11 +47,14 @@ function UrlText({ value }: { value?: string }) {
 export function ReportView({ bundle, publicView = false }: { bundle: Bundle; publicView?: boolean }) {
   const { report } = bundle;
   const meta = report.browser_metadata || {};
-  const [pane, setPane] = useState<(typeof panes)[number]>("console");
+  const [pane, setPane] = useState<(typeof panes)[number]>("all");
   const verified = report.status === "verified";
+  const showConsole = pane === "all" || pane === "console";
+  const showNetwork = pane === "all" || pane === "network";
+  const showShots = pane === "all" || pane === "screenshots";
 
   return (
-    <div className="workspace flex min-h-[calc(100vh-9rem)] flex-col">
+    <div className="workspace flex flex-col">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
         <div>
           <p className="text-sm muted">{bundle.project?.name || "Shared report"}</p>
@@ -89,38 +92,69 @@ export function ReportView({ bundle, publicView = false }: { bundle: Bundle; pub
               </button>
             ))}
           </div>
-          <div className="solid mt-3 min-h-[220px] p-3">
-            {pane === "console" ? (
-              <ul className="space-y-2 text-sm">
-                {bundle.consoleEvents.length === 0 ? <li className="muted">None</li> : null}
-                {bundle.consoleEvents.map((event) => (
-                  <li key={event.id} className="mono">{event.level}: {event.message}</li>
-                ))}
-              </ul>
+          <div className="solid mt-3 p-3">
+            {pane === "all" ? (
+              <div className="mb-3 border-b border-[var(--line)] pb-3">
+                <p className="text-[11px] uppercase tracking-[0.14em] muted">Event log</p>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {bundle.steps.map((step) => (
+                    <li key={`step-${step.id || step.position}`} className="mono text-xs">
+                      {step.position + 1}. {step.action} {step.label || step.selector || ""}
+                    </li>
+                  ))}
+                  {bundle.consoleEvents.map((event) => (
+                    <li key={`console-${event.id}`} className="mono text-xs text-[var(--danger)]">
+                      {event.level}: {event.message}
+                    </li>
+                  ))}
+                  {bundle.networkEvents.map((event) => (
+                    <li key={`network-${event.id}`} className="mono url-wrap text-xs">
+                      {event.method} {event.url} → {event.status ?? "failed"}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
-            {pane === "network" ? (
-              <ul className="space-y-2 text-sm">
-                {bundle.networkEvents.length === 0 ? <li className="muted">None</li> : null}
-                {bundle.networkEvents.map((event) => (
-                  <li key={event.id} className="mono url-wrap">
-                    {event.method} {event.url} → {event.status ?? "failed"}
-                  </li>
-                ))}
-              </ul>
+            {showConsole ? (
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.14em] muted">Console</p>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {bundle.consoleEvents.length === 0 ? <li className="muted">None</li> : null}
+                  {bundle.consoleEvents.map((event) => (
+                    <li key={event.id} className="mono">{event.level}: {event.message}</li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
-            {pane === "screenshots" ? (
-              <div className="grid gap-3">
-                {bundle.attachments.length === 0 ? <p className="text-sm muted">None</p> : null}
-                {bundle.attachments.map((attachment) =>
-                  attachment.url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={attachment.id} src={attachment.url} alt="Bug screenshot" className="border border-[var(--line)]" />
-                  ) : null,
-                )}
+            {showNetwork ? (
+              <div className={showConsole ? "mt-3 border-t border-[var(--line)] pt-3" : ""}>
+                <p className="text-[11px] uppercase tracking-[0.14em] muted">Network</p>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {bundle.networkEvents.length === 0 ? <li className="muted">None</li> : null}
+                  {bundle.networkEvents.map((event) => (
+                    <li key={event.id} className="mono url-wrap">
+                      {event.method} {event.url} → {event.status ?? "failed"}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {showShots ? (
+              <div className={showConsole || showNetwork ? "mt-3 border-t border-[var(--line)] pt-3" : ""}>
+                <p className="text-[11px] uppercase tracking-[0.14em] muted">Screenshots</p>
+                <div className="mt-2 grid gap-3">
+                  {bundle.attachments.length === 0 ? <p className="text-sm muted">None</p> : null}
+                  {bundle.attachments.map((attachment) =>
+                    attachment.url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={attachment.id} src={attachment.url} alt="Bug screenshot" className="border border-[var(--line)]" />
+                    ) : null,
+                  )}
+                </div>
               </div>
             ) : null}
           </div>
-          <div className="mt-3 grid gap-3 border-t border-[var(--line)] pt-3 md:grid-cols-2">
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
             <div className="solid p-3">
               <p className="text-xs muted">Expected</p>
               <p className="mt-1 text-sm whitespace-pre-wrap">{report.expected || "None"}</p>

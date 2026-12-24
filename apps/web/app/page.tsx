@@ -16,9 +16,10 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main>
-        <section className="page-shell pt-5 sm:pt-12">
-          <p className="text-sm accent">A prism for browser failures</p>
-          <div className="mt-2 flex flex-col gap-3 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+        <section className="page-shell relative pt-5 sm:pt-12">
+          <div className="prism-field" />
+          <p className="relative text-sm accent">A prism for browser failures</p>
+          <div className="relative mt-2 flex flex-col gap-3 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
             <h1 className="max-w-4xl text-[2.05rem] leading-[0.92] sm:text-5xl md:text-7xl">{TAGLINE}</h1>
             <div className="max-w-sm">
               <p className="text-sm muted sm:text-base">{SUPPORTING_LINE}</p>

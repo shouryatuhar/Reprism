@@ -12,8 +12,9 @@ export function AuthShell({
   return (
     <>
       <SiteHeader />
-      <main className="flex min-h-[calc(100vh-76px)] items-center justify-center px-4 py-6 sm:py-10">
-        <section className="liquid w-full max-w-[420px] p-5 sm:p-8">
+      <main className="relative flex min-h-[calc(100vh-76px)] items-center justify-center px-4 py-6 sm:py-10">
+        <div className="prism-field" />
+        <section className="liquid relative w-full max-w-[420px] p-5 sm:p-8">
           <p className="text-xs uppercase tracking-[0.16em] ice">Reprism</p>
           <h1 className="mt-3 text-3xl">{title}</h1>
           <p className="mt-2 text-sm muted">{subtitle}</p>

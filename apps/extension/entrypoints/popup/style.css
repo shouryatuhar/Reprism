@@ -13,8 +13,11 @@
   font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
-body {
+html, body, #root {
   margin: 0;
+  height: auto;
+}
+body {
   width: 332px;
   min-height: 0;
   color: var(--text);

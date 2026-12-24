@@ -2,7 +2,7 @@
 
 export function HeroDemo() {
   return (
-    <div className="liquid relative mt-3 overflow-hidden p-2 sm:mt-10 sm:p-5 md:p-7">
+    <div className="liquid relative z-10 mt-3 overflow-hidden p-2 sm:mt-10 sm:p-5 md:p-7">
       <div className="pointer-events-none absolute inset-y-8 left-[58%] hidden w-px bg-gradient-to-b from-transparent via-[var(--violet)] to-transparent opacity-50 lg:block" />
       <div className="grid gap-3 lg:grid-cols-[1.2fr_0.8fr] lg:gap-4">
         <div className="solid relative p-3 sm:p-5">

@@ -92,7 +92,29 @@ Copy the API URL, anon key, and service role key into the env files above. Local
 - Studio: `http://127.0.0.1:54323`
 - Mailpit: `http://127.0.0.1:54324`
 
-Migrations live in `supabase/migrations`. `supabase start` applies them. The `attachments` bucket is private. Storage policies allow a user to read and write only objects under `{user_id}/`.
+Migrations live in `supabase/migrations`. `supabase start` applies them. The `attachments` bucket is private. Storage policies allow a user to read and write only objects under `{user_id}/`. Profile pictures use `{user_id}/avatar` in that bucket. No schema change is required.
+
+## Auth, email, and Google
+
+Auth routes: `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email`, `/auth/callback`. `/reset` redirects to `/forgot-password`.
+
+Local email confirmation and password reset messages go to Mailpit at `http://127.0.0.1:54324`. After `supabase start`, open that inbox to confirm a new account or finish a reset.
+
+Callback URLs to allow in Supabase Auth:
+
+- Local: `http://127.0.0.1:3000/auth/callback` and `http://localhost:3000/auth/callback`
+- Production: `https://<your-domain>/auth/callback`
+
+Google OAuth is implemented with `signInWithOAuth`, but it is not enabled until you add credentials:
+
+1. Create a Google OAuth client.
+2. Set the authorized redirect URI to `http://127.0.0.1:54321/auth/v1/callback` locally, or `https://<project-ref>.supabase.co/auth/v1/callback` in production.
+3. Set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`.
+4. Set `[auth.external.google] enabled = true` in `supabase/config.toml`, then restart Supabase.
+
+Until those credentials exist, the Google button shows that Google sign-in is not configured. Do not treat Google login as working before that setup.
+
+Production email delivery also needs a real SMTP provider in the hosted Supabase project. Local delivery uses Mailpit only.
 
 ## Run
 

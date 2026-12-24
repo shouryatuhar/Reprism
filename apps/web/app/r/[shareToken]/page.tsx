@@ -33,7 +33,7 @@ export default async function SharePage({ params }: { params: Promise<{ shareTok
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <main className="page-shell py-10">
         <p className="mb-4 text-sm ice">Shared report · login not required</p>
         <ReportView
           publicView

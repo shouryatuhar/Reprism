@@ -32,9 +32,12 @@ export async function middleware(request: NextRequest) {
   if ((path === "/login" || path === "/signup") && data.user) {
     return NextResponse.redirect(new URL("/app", request.url));
   }
+  if (path === "/reset") {
+    return NextResponse.redirect(new URL("/forgot-password", request.url));
+  }
   return response;
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/login", "/signup"],
+  matcher: ["/app/:path*", "/login", "/signup", "/reset"],
 };

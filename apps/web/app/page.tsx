@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
-import { Card } from "@/components/ui";
+import { HeroDemo } from "@/components/hero-demo";
+import { InteractiveDemo } from "@/components/interactive-demo";
 import { SUPPORTING_LINE, TAGLINE } from "@reprism/shared";
 
 const faqs = [
@@ -15,108 +16,105 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main>
-        <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2 md:items-center">
+        <section className="page-shell grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
-            <p className="text-sm accent">Browser bug reproduction</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">{TAGLINE}</h1>
-            <p className="mt-4 text-lg muted">{SUPPORTING_LINE}</p>
+            <p className="text-sm accent">A prism for browser failures</p>
+            <h1 className="mt-4 text-5xl leading-[0.95] md:text-7xl">{TAGLINE}</h1>
+            <p className="mt-5 max-w-xl text-lg muted">{SUPPORTING_LINE}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className="rounded-lg bg-[var(--violet)] px-4 py-2 text-white">
-                Start recording
-              </Link>
-              <Link href="/demo" className="rounded-lg glass px-4 py-2">
-                Open seeded demo
-              </Link>
+              <Link href="/signup" className="rounded-full bg-[var(--violet)] px-5 py-2.5 text-white">Start recording</Link>
+              <Link href="/demo" className="glass rounded-full px-5 py-2.5">Open seeded demo</Link>
             </div>
           </div>
-          <div className="glass-strong rounded-[28px] p-2">
-            <Card className="rounded-[22px]">
-              <p className="text-xs ice">Report preview</p>
-              <h2 className="mt-2 text-xl font-medium">Checkout returns 500</h2>
-              <p className="mt-2 text-sm muted">Expected 200. Actual 500. Console: Checkout failed.</p>
-              <ol className="mt-4 space-y-2 text-sm">
-                <li>1. Add Aurora desk lamp to cart</li>
-                <li>2. Open checkout</li>
-                <li>3. Submit Pay now</li>
-              </ol>
-              <p className="mt-4 text-xs muted">POST /api/checkout → 500 · 1280×800 · Chrome</p>
-            </Card>
+          <HeroDemo />
+        </section>
+
+        <div className="page-shell prism-rule" />
+
+        <section className="page-shell grid items-center gap-10 py-16 lg:grid-cols-[0.9fr_1.1fr]">
+          <div>
+            <p className="text-sm ice">01 · Capture the failure</p>
+            <h2 className="mt-3 text-4xl">Record the tab while the bug is still happening.</h2>
+            <p className="mt-4 muted">Start an explicit session. Reprism keeps clicks, navigation, submits, and timestamps. Typed values stay out.</p>
+          </div>
+          <div className="glass-thick rounded-[28px] p-5">
+            <p className="mono text-xs ice">session · checkout</p>
+            <ol className="mt-4 space-y-3 text-sm">
+              <li className="solid rounded-xl px-3 py-2">1. click [data-testid=add-aurora-lamp]</li>
+              <li className="solid rounded-xl px-3 py-2">2. navigation /checkout</li>
+              <li className="solid rounded-xl px-3 py-2">3. submit Pay now</li>
+            </ol>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="text-2xl font-medium">The report is usually thinner than the bug</h2>
-          <p className="mt-3 max-w-3xl muted">
-            A title and a sentence rarely include the click path, the failed request, or the console error.
-            Reprism keeps that evidence together so the next person can reproduce the same failure.
-          </p>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="text-2xl font-medium">How it works</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-4">
-            {[
-              ["Record", "Start a session on the selected tab. Capture stops when you stop."],
-              ["Report", "Review evidence, add expected and actual behavior, submit."],
-              ["Reproduce", "Open the report, follow the timeline, inspect screenshots and failures."],
-              ["Verify", "Run the supported demo scenario and store pass or fail with evidence."],
-            ].map(([title, body]) => (
-              <Card key={title}>
-                <h3 className="font-medium">{title}</h3>
-                <p className="mt-2 text-sm muted">{body}</p>
-              </Card>
-            ))}
+        <section className="page-shell grid items-center gap-10 py-16 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="solid rounded-[28px] p-5 lg:order-1">
+            <p className="text-xs muted">Separated evidence</p>
+            <p className="mono mt-3 text-sm">console  Checkout failed 500</p>
+            <p className="mono mt-2 text-sm">POST /api/checkout → 500</p>
+            <p className="mono mt-2 text-sm">viewport 1280×800 · Chrome</p>
+          </div>
+          <div className="lg:order-2">
+            <p className="text-sm ice">02 · Understand the evidence</p>
+            <h2 className="mt-3 text-4xl">The failure splits into the facts a report needs.</h2>
+            <p className="mt-4 muted">Console errors, failed requests, screenshots, and browser metadata sit beside expected and actual behavior.</p>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="text-2xl font-medium">What a report holds</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {[
-              ["Interaction timeline", "Selectors, labels, navigation, and timestamps. No typed values."],
-              ["Console and network", "Errors, warnings, and failed requests with sanitized URLs."],
-              ["Share and export", "Unguessable links, Markdown, JSON, and a GitHub issue draft URL."],
-            ].map(([title, body]) => (
-              <Card key={title}>
-                <h3 className="font-medium">{title}</h3>
-                <p className="mt-2 text-sm muted">{body}</p>
-              </Card>
-            ))}
+        <section className="page-shell grid items-center gap-10 py-16 lg:grid-cols-2">
+          <div>
+            <p className="text-sm ice">03 · Reproduce the bug</p>
+            <h2 className="mt-3 text-4xl">Follow the same path the reporter took.</h2>
+            <p className="mt-4 muted">The timeline, URL, and environment stay attached so the next person can walk the failure without reconstructing it from chat.</p>
+          </div>
+          <div className="glass rounded-[28px] p-5">
+            <p className="mono text-xs">http://127.0.0.1:4173/checkout</p>
+            <p className="mt-3 text-sm">Expected: POST /api/checkout returns 200</p>
+            <p className="mt-1 text-sm">Actual: POST /api/checkout returns 500</p>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-12">
-          <Card>
-            <h2 className="text-2xl font-medium">Inspect a seeded report without an account</h2>
-            <p className="mt-2 muted">The demo page shows a complete checkout failure report.</p>
-            <Link href="/demo" className="mt-4 inline-block text-[var(--ice)]">
-              View demo report
-            </Link>
-          </Card>
+        <section className="page-shell grid items-center gap-10 py-16 lg:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <p className="text-sm ice">04 · Prove the fix</p>
+            <h2 className="mt-3 text-4xl">Verification stores a real pass or fail.</h2>
+            <p className="mt-4 muted">The supported demo scenario checks checkout status, visible state, and whether the console error remains. Mint is reserved for verified.</p>
+          </div>
+          <div className="solid rounded-[28px] p-5">
+            <p className="text-sm mint">Verified states only</p>
+            <p className="mono mt-3 text-sm">expected 200 · actual 500 · Failed</p>
+            <p className="mt-2 text-sm muted">Arbitrary recordings are not replayed.</p>
+          </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="text-2xl font-medium">FAQ</h2>
-          <div className="mt-6 space-y-3">
+        <section className="page-shell py-16">
+          <p className="text-sm ice">Interactive seeded report</p>
+          <h2 className="mt-3 text-4xl">Inspect the evidence without an account.</h2>
+          <div className="mt-8">
+            <InteractiveDemo />
+          </div>
+        </section>
+
+        <section className="page-shell py-12">
+          <h2 className="text-3xl">FAQ</h2>
+          <div className="mt-6 divide-y divide-[var(--line)]">
             {faqs.map(([q, a]) => (
-              <Card key={q}>
-                <h3 className="font-medium">{q}</h3>
+              <div key={q} className="py-4">
+                <h3 className="text-lg">{q}</h3>
                 <p className="mt-2 text-sm muted">{a}</p>
-              </Card>
+              </div>
             ))}
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-16">
-          <Card className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <section className="page-shell pb-8">
+          <div className="glass-thick flex flex-col gap-4 rounded-[28px] p-8 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="text-2xl font-medium">Capture the next bug with the evidence attached</h2>
+              <h2 className="text-3xl">Capture the next bug with the evidence attached</h2>
               <p className="mt-2 muted">Create a project, install the extension, record the session.</p>
             </div>
-            <Link href="/signup" className="rounded-lg bg-[var(--violet)] px-4 py-2 text-white">
-              Create an account
-            </Link>
-          </Card>
+            <Link href="/signup" className="rounded-full bg-[var(--violet)] px-5 py-2.5 text-white">Create an account</Link>
+          </div>
         </section>
       </main>
       <SiteFooter />

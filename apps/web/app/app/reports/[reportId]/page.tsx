@@ -13,7 +13,7 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
   if (!bundle) notFound();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <p className="text-sm muted">
         <Link href="/app/projects">Projects</Link>
         {bundle.project ? (

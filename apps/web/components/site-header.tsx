@@ -1,42 +1,69 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { Wordmark } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { githubRepoUrl } from "@/lib/utils";
 
 export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--line)] glass-strong">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
+      <div className="page-shell glass-thick flex items-center justify-between gap-3 rounded-full px-4 py-2.5">
         <Link href="/" aria-label="Reprism home" className="shrink-0">
           <Wordmark />
         </Link>
-        <nav className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <Link href="/demo" className="whitespace-nowrap">Demo</Link>
-          <Link href="/privacy" className="whitespace-nowrap">Privacy</Link>
-          <a href={githubRepoUrl()} className="whitespace-nowrap">GitHub</a>
+        <nav className="hidden items-center gap-4 text-sm md:flex">
+          <Link href="/demo">Demo</Link>
+          <Link href="/privacy">Privacy</Link>
+          <a href={githubRepoUrl()}>GitHub</a>
           {signedIn ? (
-            <Link href="/app" className="whitespace-nowrap rounded-lg bg-[var(--violet)] px-3 py-1.5 text-white">
-              Dashboard
-            </Link>
+            <Link href="/app" className="rounded-full bg-[var(--violet)] px-3 py-1.5 text-white">Dashboard</Link>
           ) : (
             <>
-              <Link href="/login" className="whitespace-nowrap">Log in</Link>
-              <Link href="/signup" className="whitespace-nowrap rounded-lg bg-[var(--violet)] px-3 py-1.5 text-white">
-                Sign up
-              </Link>
+              <Link href="/login">Log in</Link>
+              <Link href="/signup" className="rounded-full bg-[var(--violet)] px-3 py-1.5 text-white">Sign up</Link>
             </>
           )}
           <ThemeToggle />
         </nav>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="rounded-full border border-[var(--line)] px-3 py-1.5 text-sm"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            Menu
+          </button>
+        </div>
       </div>
+      {open ? (
+        <div className="page-shell glass mt-2 grid gap-2 rounded-2xl p-3 text-sm md:hidden">
+          <Link href="/demo" onClick={() => setOpen(false)}>Demo</Link>
+          <Link href="/privacy" onClick={() => setOpen(false)}>Privacy</Link>
+          <a href={githubRepoUrl()}>GitHub</a>
+          {signedIn ? (
+            <Link href="/app">Dashboard</Link>
+          ) : (
+            <>
+              <Link href="/login">Log in</Link>
+              <Link href="/signup">Sign up</Link>
+            </>
+          )}
+        </div>
+      ) : null}
     </header>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--line)] px-4 py-8 text-sm muted">
-      <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4">
+    <footer className="mt-16 px-4 py-10 text-sm muted">
+      <div className="page-shell flex flex-wrap justify-between gap-4">
         <p>Reprism. Every bug has a story. Reproduce it.</p>
         <div className="flex flex-wrap gap-4">
           <Link href="/privacy">Privacy</Link>

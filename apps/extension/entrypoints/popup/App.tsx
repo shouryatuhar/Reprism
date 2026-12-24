@@ -36,6 +36,8 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [projectId, setProjectId] = useState("");
   const [state, setState] = useState<CaptureState | null>(null);
@@ -71,7 +73,14 @@ export default function App() {
     fetch(`${appUrl}/api/projects`, {
       headers: { Authorization: `Bearer ${session.access_token}` },
     })
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (res.status === 401) {
+          await supabase.auth.signOut();
+          setError("Session expired. Sign in again.");
+          return { projects: [] };
+        }
+        return res.json();
+      })
       .then((data) => {
         setProjects(data.projects || []);
         if (data.projects?.[0]) setProjectId(data.projects[0].id);
@@ -85,8 +94,11 @@ export default function App() {
   async function login(event: FormEvent) {
     event.preventDefault();
     setError("");
+    setAuthBusy(true);
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-    if (authError) setError(authError.message);
+    setAuthBusy(false);
+    setPassword("");
+    if (authError) setError("Email or password is incorrect.");
   }
 
   async function send(type: string, extra: Record<string, unknown> = {}) {
@@ -137,6 +149,10 @@ export default function App() {
         body: JSON.stringify(payload),
       });
       const data = await res.json();
+      if (res.status === 401) {
+        await supabase.auth.signOut();
+        throw new Error("Session expired. Sign in again.");
+      }
       if (!res.ok) throw new Error(data.error || "Submit failed");
       const url = `${appUrl}/app/reports/${data.id}`;
       setReportUrl(url);
@@ -157,13 +173,18 @@ export default function App() {
   if (!session) {
     return (
       <main>
-        <h1>Reprism</h1>
+        <div className="brand"><h1>Reprism</h1></div>
         <p className="muted">Sign in with the same account as the dashboard.</p>
-        <form onSubmit={login}>
+        <form onSubmit={login} className="card">
           <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required /></label>
-          <label>Password<input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required /></label>
+          <label>Password
+            <span className="pass">
+              <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? "text" : "password"} required />
+              <button type="button" onClick={() => setShowPassword((value) => !value)}>{showPassword ? "Hide" : "Show"}</button>
+            </span>
+          </label>
           {error ? <p className="error">{error}</p> : null}
-          <button type="submit">Log in</button>
+          <button type="submit" disabled={authBusy}>{authBusy ? "Signing in…" : "Log in"}</button>
         </form>
         <p className="muted">Typed values, passwords, cookies, and tokens are never recorded.</p>
       </main>
@@ -172,7 +193,10 @@ export default function App() {
 
   return (
     <main>
-      <h1>Reprism {recording ? <span className="rec">{paused ? "Paused" : "Recording"}</span> : null}</h1>
+      <div className="brand">
+        <h1>Reprism</h1>
+        {recording ? <span className="rec">{paused ? "Paused" : "Recording"}</span> : null}
+      </div>
       <div className="card">
         <label>
           Project

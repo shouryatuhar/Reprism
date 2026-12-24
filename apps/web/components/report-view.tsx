@@ -29,6 +29,21 @@ function viewportLabel(meta: Record<string, any>) {
   return `${width}×${height}`;
 }
 
+function UrlText({ value }: { value?: string }) {
+  if (!value) return <p className="mt-2 text-xs muted">URL not recorded</p>;
+  const parts = value.split(/(?<=\/)/);
+  return (
+    <p className="mono url-wrap mt-2 text-xs leading-5">
+      {parts.map((part, index) => (
+        <span key={`${part}-${index}`}>
+          {part}
+          {part.endsWith("/") ? <wbr /> : null}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export function ReportView({ bundle, publicView = false }: { bundle: Bundle; publicView?: boolean }) {
   const { report } = bundle;
   const meta = report.browser_metadata || {};
@@ -36,11 +51,11 @@ export function ReportView({ bundle, publicView = false }: { bundle: Bundle; pub
   const verified = report.status === "verified";
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line)] pb-4">
+    <div className="workspace flex min-h-[calc(100vh-9rem)] flex-col">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
         <div>
           <p className="text-sm muted">{bundle.project?.name || "Shared report"}</p>
-          <h1 className="text-3xl">{report.title}</h1>
+          <h1 className="text-2xl sm:text-3xl">{report.title}</h1>
         </div>
         <p className={`text-sm ${verified ? "mint" : "muted"}`}>
           {SEVERITY_LABELS[report.severity as keyof typeof SEVERITY_LABELS]} ·{" "}
@@ -48,9 +63,9 @@ export function ReportView({ bundle, publicView = false }: { bundle: Bundle; pub
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-[220px_minmax(0,1fr)_220px]">
-        <aside className="border-b border-[var(--line)] py-4 lg:border-b-0 lg:border-r lg:pr-4">
-          <p className="text-xs uppercase tracking-[0.14em] muted">Timeline</p>
+      <div className="grid flex-1 lg:grid-cols-[200px_minmax(0,1fr)_240px]">
+        <aside className="rail border-b px-3 py-3 lg:border-b-0 lg:border-r">
+          <p className="text-[11px] uppercase tracking-[0.14em] muted">Timeline</p>
           <ol className="mt-3 space-y-3 text-sm">
             {bundle.steps.map((step) => (
               <li key={step.id || step.position}>
@@ -61,7 +76,7 @@ export function ReportView({ bundle, publicView = false }: { bundle: Bundle; pub
           </ol>
         </aside>
 
-        <section className="border-b border-[var(--line)] py-4 lg:border-b-0 lg:px-4">
+        <section className="border-b border-[var(--line)] px-3 py-3 lg:border-b-0">
           <div className="flex flex-wrap gap-4 border-b border-[var(--line)]">
             {panes.map((item) => (
               <button
@@ -74,7 +89,7 @@ export function ReportView({ bundle, publicView = false }: { bundle: Bundle; pub
               </button>
             ))}
           </div>
-          <div className="mt-4 min-h-[180px]">
+          <div className="solid mt-3 min-h-[220px] p-3">
             {pane === "console" ? (
               <ul className="space-y-2 text-sm">
                 {bundle.consoleEvents.length === 0 ? <li className="muted">None</li> : null}
@@ -87,7 +102,7 @@ export function ReportView({ bundle, publicView = false }: { bundle: Bundle; pub
               <ul className="space-y-2 text-sm">
                 {bundle.networkEvents.length === 0 ? <li className="muted">None</li> : null}
                 {bundle.networkEvents.map((event) => (
-                  <li key={event.id} className="mono">
+                  <li key={event.id} className="mono url-wrap">
                     {event.method} {event.url} → {event.status ?? "failed"}
                   </li>
                 ))}
@@ -105,25 +120,25 @@ export function ReportView({ bundle, publicView = false }: { bundle: Bundle; pub
               </div>
             ) : null}
           </div>
-          <div className="mt-6 grid gap-4 border-t border-[var(--line)] pt-4 md:grid-cols-2">
-            <div>
+          <div className="mt-3 grid gap-3 border-t border-[var(--line)] pt-3 md:grid-cols-2">
+            <div className="solid p-3">
               <p className="text-xs muted">Expected</p>
               <p className="mt-1 text-sm whitespace-pre-wrap">{report.expected || "None"}</p>
             </div>
-            <div>
+            <div className="solid p-3">
               <p className="text-xs muted">Actual</p>
               <p className="mt-1 text-sm whitespace-pre-wrap">{report.actual || "None"}</p>
             </div>
           </div>
         </section>
 
-        <aside className="py-4 text-sm lg:border-l lg:border-[var(--line)] lg:pl-4">
-          <p className="text-xs uppercase tracking-[0.14em] muted">Metadata</p>
+        <aside className="rail px-3 py-3 text-sm lg:border-l">
+          <p className="text-[11px] uppercase tracking-[0.14em] muted">Metadata</p>
           <p className="mt-3">{[meta.browser, meta.browserVersion].filter(Boolean).join(" ") || "Browser not recorded"}</p>
           <p className="muted">{meta.os || "OS not recorded"} · {viewportLabel(meta)}</p>
-          <p className="mono mt-2 break-all text-xs">{report.page_url}</p>
+          <UrlText value={report.page_url} />
           <p className="mono mt-2 text-xs muted">{formatTime(report.created_at)}</p>
-          <p className="mt-4 text-sm whitespace-pre-wrap">{report.description || "No description"}</p>
+          <p className="mt-3 text-sm whitespace-pre-wrap">{report.description || "No description"}</p>
           {!publicView && bundle.runs ? (
             <div className="mt-4">
               <p className="text-xs muted">Verification</p>

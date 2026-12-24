@@ -179,9 +179,9 @@ export default function App() {
   if (!session) {
     return (
       <main>
-        <div className="brand"><h1>Reprism</h1></div>
-        <div className="section">
-          <p className="muted">Sign in with the same account as the dashboard.</p>
+        <div className="brand"><h1><span className="mark" />Reprism</h1></div>
+        <div className="section panel">
+          <p className="muted">Same account as the dashboard.</p>
           <form onSubmit={login}>
             <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required /></label>
             <label>Password
@@ -193,7 +193,7 @@ export default function App() {
             {error ? <p className="error">{error}</p> : null}
             <button className="primary" type="submit" disabled={authBusy}>{authBusy ? "Signing in…" : "Log in"}</button>
           </form>
-          <p className="muted">Typed values, passwords, cookies, and tokens are never recorded.</p>
+          <p className="muted" style={{ marginTop: 8 }}>Typed values, passwords, cookies, and tokens are never recorded.</p>
         </div>
       </main>
     );
@@ -202,10 +202,10 @@ export default function App() {
   return (
     <main>
       <div className="brand">
-        <h1>Reprism</h1>
-        {recording ? <span className="rec">{paused ? "Paused" : "Recording"}</span> : null}
+        <h1><span className="mark" />Reprism</h1>
+        {recording ? <span className="rec">{paused ? "PAUSED" : "REC"}</span> : <span className="muted">Idle</span>}
       </div>
-      <div className="section">
+      <div className="section panel">
         <label>
           Project
           <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
@@ -220,20 +220,20 @@ export default function App() {
 
       {!recording && !state?.steps.length ? (
         <div className="section">
-          <p>Recording uses the debugger API to read console errors and failed requests on the selected tab. Chrome may show a debug banner. Capture starts only after you press Start.</p>
-          <button className="primary" onClick={() => send("start")}>Start recording</button>
+          <p className="muted">Debugger reads console errors and failed requests on the selected tab. Capture starts only after Start.</p>
+          <div className="toolbar" style={{ padding: "10px 0 0", border: 0 }}>
+            <button className="primary" onClick={() => send("start")}>Start recording</button>
+          </div>
         </div>
       ) : null}
 
       {recording ? (
-        <div className="section">
-          <div className="row">
-            {paused ? <button onClick={() => send("resume")}>Resume</button> : <button className="ghost" onClick={() => send("pause")}>Pause</button>}
-            <button onClick={() => send("mark")}>Mark bug</button>
-            <button className="ghost" onClick={() => send("screenshot")}>Screenshot</button>
-            <button className="ghost" onClick={() => send("stop")}>Stop</button>
-          </div>
-          <p className="muted">{evidenceCount} evidence items · {state?.screenshots.length || 0} screenshots</p>
+        <div className="toolbar">
+          {paused ? <button onClick={() => send("resume")}>Resume</button> : <button onClick={() => send("pause")}>Pause</button>}
+          <button className="primary" onClick={() => send("mark")}>Mark bug</button>
+          <button onClick={() => send("screenshot")}>Shot</button>
+          <button onClick={() => send("stop")}>Stop</button>
+          <p className="status" style={{ width: "100%", marginTop: 4 }}>{evidenceCount} evidence · {state?.screenshots.length || 0} shots</p>
         </div>
       ) : null}
 
@@ -271,8 +271,10 @@ export default function App() {
         </div>
       ) : null}
 
-      {error ? <p className="error">{error}</p> : null}
-      <button className="ghost" onClick={() => supabase.auth.signOut()}>Log out</button>
+      {error ? <p className="error" style={{ padding: "0 12px" }}>{error}</p> : null}
+      <div className="section">
+        <button onClick={() => supabase.auth.signOut()}>Log out</button>
+      </div>
     </main>
   );
 }

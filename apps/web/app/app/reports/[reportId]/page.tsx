@@ -13,7 +13,7 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
   if (!bundle) notFound();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <p className="text-sm muted">
         <Link href="/app/projects">Projects</Link>
         {bundle.project ? (
@@ -26,8 +26,8 @@ export default async function ReportPage({ params }: { params: Promise<{ reportI
         {bundle.report.title}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Link href={`/app/reports/${reportId}/edit`} className="rounded-lg glass px-3 py-2 text-sm">Edit</Link>
-        <Link href={`/app/reports/${reportId}/verify`} className="rounded-lg glass px-3 py-2 text-sm">Verify</Link>
+        <Link href={`/app/reports/${reportId}/edit`} className="btn">Edit</Link>
+        <Link href={`/app/reports/${reportId}/verify`} className="btn">Verify</Link>
       </div>
       <ReportActions reportId={reportId} exportReport={toExportReport(bundle)} />
       <ReportView bundle={bundle} />

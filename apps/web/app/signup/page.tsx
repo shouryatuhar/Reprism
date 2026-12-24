@@ -66,7 +66,7 @@ export default function SignupPage() {
     <AuthShell title="Create an account" subtitle="Capture the failure. Keep the evidence.">
       <GoogleButton next="/app/onboarding" />
       <AuthDivider />
-      <form className="space-y-3" onSubmit={onSubmit}>
+      <form className="space-y-2 sm:space-y-3" onSubmit={onSubmit}>
         <label className="block text-sm">
           Full name
           <Input name="name" required autoComplete="name" />

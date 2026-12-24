@@ -28,7 +28,7 @@ export function GoogleButton({ next = "/app" }: { next?: string }) {
         type="button"
         onClick={start}
         disabled={pending}
-        className="flex w-full items-center justify-center gap-3 rounded-full border border-[var(--line)] bg-[var(--solid)] px-4 py-2.5 text-sm"
+        className="flex w-full items-center justify-center gap-3 border border-[var(--line)] bg-[var(--solid)] px-4 py-2.5 text-sm"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
           <path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8c-.2 1.1-.8 2-1.8 2.6v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.4Z" />

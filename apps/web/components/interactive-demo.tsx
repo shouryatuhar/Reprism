@@ -15,20 +15,20 @@ export function InteractiveDemo() {
   const current = tabs.find((tab) => tab.id === active) || tabs[0];
 
   return (
-    <div className="solid">
-      <div className="flex flex-wrap border-b border-[var(--line)]">
+    <div className="liquid grid overflow-hidden lg:grid-cols-[200px_1fr]">
+      <div className="flex flex-wrap border-b border-[var(--line)] lg:flex-col lg:border-b-0 lg:border-r">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActive(tab.id)}
-            className={`px-4 py-3 text-sm ${active === tab.id ? "border-b-2 border-[var(--violet)]" : "muted"}`}
+            className={`px-4 py-3 text-left text-sm ${active === tab.id ? "bg-[var(--solid)]" : "muted"}`}
           >
             {tab.label}
           </button>
         ))}
       </div>
-      <div className="p-6">
+      <div className="solid m-3 p-5">
         <p className="text-xs muted">Seeded report · no account required</p>
         <h3 className="mt-2 text-2xl">Checkout returns 500</h3>
         <ul className="mt-4 space-y-2">

@@ -21,7 +21,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <button type="button" onClick={toggle} className="rounded-lg p-2 glass" aria-label="Toggle theme">
+    <button type="button" onClick={toggle} className="border border-[var(--line)] bg-[var(--solid)] p-2" aria-label="Toggle theme">
       {dark ? <Sun size={16} /> : <Moon size={16} />}
     </button>
   );

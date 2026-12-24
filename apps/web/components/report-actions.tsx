@@ -56,7 +56,7 @@ export function ReportActions({
       <Button variant="ghost" onClick={copyMarkdown}>Copy Markdown</Button>
       <Button variant="ghost" onClick={downloadJson}>Download JSON</Button>
       <a
-        className="inline-flex items-center rounded-lg glass px-3.5 py-2 text-sm"
+        className="btn"
         href={githubIssueUrl(githubRepoUrl(), exportReport)}
         target="_blank"
         rel="noreferrer"

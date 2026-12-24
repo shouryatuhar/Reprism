@@ -10,12 +10,12 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
-      <div className="page-shell glass-thick flex items-center justify-between gap-3 px-4 py-2.5">
+    <header className="sticky top-0 z-30 px-3 pt-3">
+      <div className="nav-float flex items-center justify-between gap-3 px-3 py-2">
         <Link href="/" aria-label="Reprism home" className="shrink-0">
           <Wordmark />
         </Link>
-        <nav className="hidden items-center gap-4 text-sm md:flex">
+        <nav className="hidden items-center gap-3 text-sm md:flex">
           <Link href="/demo">Demo</Link>
           <Link href="/privacy">Privacy</Link>
           <a href={githubRepoUrl()}>GitHub</a>
@@ -33,7 +33,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
           <ThemeToggle />
           <button
             type="button"
-            className="rounded-full border border-[var(--line)] px-3 py-1.5 text-sm"
+            className="border border-[var(--line)] bg-[var(--solid)] px-3 py-1.5 text-sm"
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
@@ -42,7 +42,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
         </div>
       </div>
       {open ? (
-        <div className="page-shell glass mt-2 grid gap-2 rounded-2xl p-3 text-sm md:hidden">
+        <div className="nav-float glass mt-2 grid gap-2 p-3 text-sm md:hidden">
           <Link href="/demo" onClick={() => setOpen(false)}>Demo</Link>
           <Link href="/privacy" onClick={() => setOpen(false)}>Privacy</Link>
           <a href={githubRepoUrl()}>GitHub</a>

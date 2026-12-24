@@ -1,5 +1,4 @@
 import { SiteHeader } from "./site-header";
-import { Wordmark } from "./logo";
 
 export function AuthShell({
   title,
@@ -13,13 +12,21 @@ export function AuthShell({
   return (
     <>
       <SiteHeader />
-      <main className="page-shell flex min-h-[calc(100vh-88px)] items-center justify-center py-10">
-        <div className="glass-thick w-full max-w-md rounded-[28px] p-6 sm:p-8">
-          <Wordmark />
-          <h1 className="mt-5 text-3xl">{title}</h1>
+      <main className="page-shell grid min-h-[calc(100vh-88px)] items-stretch gap-0 py-8 lg:grid-cols-[0.9fr_1.1fr]">
+        <section className="hidden border border-[var(--line)] bg-[var(--paper)] p-8 lg:block">
+          <p className="text-sm accent">Reprism</p>
+          <h2 className="mt-6 text-5xl leading-[0.95]">Every bug has a story.</h2>
+          <p className="mt-4 max-w-sm muted">Sign in to the same account the extension uses. Capture stays off until you start a session.</p>
+          <div className="mt-10 space-y-3 text-sm">
+            <p className="mono">console  Checkout failed 500</p>
+            <p className="mono">POST /api/checkout → 500</p>
+          </div>
+        </section>
+        <section className="border border-[var(--line)] bg-[var(--solid)] p-6 sm:p-10">
+          <h1 className="text-3xl">{title}</h1>
           <p className="mt-2 text-sm muted">{subtitle}</p>
           <div className="mt-6">{children}</div>
-        </div>
+        </section>
       </main>
     </>
   );

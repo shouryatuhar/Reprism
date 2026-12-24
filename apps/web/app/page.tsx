@@ -8,7 +8,7 @@ const faqs = [
   ["What does Reprism capture?", "Clicks, navigation, form submits, console errors, failed requests, screenshots, and browser metadata during an explicit recording session."],
   ["Does it record passwords?", "No. Typed field values, cookies, auth headers, and request bodies are not stored."],
   ["Can anyone open a shared report?", "Only with the unguessable share link. Tokens are hashed at rest and can be revoked."],
-  ["Does verification replay every recording?", "No. Automated verification currently supports the local demo checkout scenario. Other reports can store a manual scenario."],
+  ["Does verification replay every recording?", "No. Automated verification currently supports the local demo checkout scenario."],
 ];
 
 export default function HomePage() {
@@ -16,105 +16,134 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main>
-        <section className="page-shell grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr]">
-          <div>
-            <p className="text-sm accent">A prism for browser failures</p>
-            <h1 className="mt-4 text-5xl leading-[0.95] md:text-7xl">{TAGLINE}</h1>
-            <p className="mt-5 max-w-xl text-lg muted">{SUPPORTING_LINE}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className="rounded-full bg-[var(--violet)] px-5 py-2.5 text-white">Start recording</Link>
-              <Link href="/demo" className="glass rounded-full px-5 py-2.5">Open seeded demo</Link>
+        <section className="page-shell pt-12">
+          <p className="text-sm accent">A prism for browser failures</p>
+          <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <h1 className="max-w-4xl text-5xl leading-[0.92] md:text-7xl">{TAGLINE}</h1>
+            <div className="max-w-sm">
+              <p className="muted">{SUPPORTING_LINE}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href="/signup" className="btn-primary px-4 py-2 text-sm text-white">Start recording</Link>
+                <Link href="/demo" className="btn">Open seeded demo</Link>
+              </div>
             </div>
           </div>
           <HeroDemo />
         </section>
 
-        <div className="page-shell prism-rule" />
-
-        <section className="page-shell grid items-center gap-10 py-16 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <p className="text-sm ice">01 · Capture the failure</p>
-            <h2 className="mt-3 text-4xl">Record the tab while the bug is still happening.</h2>
-            <p className="mt-4 muted">Start an explicit session. Reprism keeps clicks, navigation, submits, and timestamps. Typed values stay out.</p>
-          </div>
-          <div className="glass-thick rounded-[28px] p-5">
-            <p className="mono text-xs ice">session · checkout</p>
-            <ol className="mt-4 space-y-3 text-sm">
-              <li className="solid rounded-xl px-3 py-2">1. click [data-testid=add-aurora-lamp]</li>
-              <li className="solid rounded-xl px-3 py-2">2. navigation /checkout</li>
-              <li className="solid rounded-xl px-3 py-2">3. submit Pay now</li>
-            </ol>
-          </div>
-        </section>
-
-        <section className="page-shell grid items-center gap-10 py-16 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="solid rounded-[28px] p-5 lg:order-1">
-            <p className="text-xs muted">Separated evidence</p>
-            <p className="mono mt-3 text-sm">console  Checkout failed 500</p>
-            <p className="mono mt-2 text-sm">POST /api/checkout → 500</p>
-            <p className="mono mt-2 text-sm">viewport 1280×800 · Chrome</p>
-          </div>
-          <div className="lg:order-2">
-            <p className="text-sm ice">02 · Understand the evidence</p>
-            <h2 className="mt-3 text-4xl">The failure splits into the facts a report needs.</h2>
-            <p className="mt-4 muted">Console errors, failed requests, screenshots, and browser metadata sit beside expected and actual behavior.</p>
-          </div>
-        </section>
-
-        <section className="page-shell grid items-center gap-10 py-16 lg:grid-cols-2">
-          <div>
-            <p className="text-sm ice">03 · Reproduce the bug</p>
-            <h2 className="mt-3 text-4xl">Follow the same path the reporter took.</h2>
-            <p className="mt-4 muted">The timeline, URL, and environment stay attached so the next person can walk the failure without reconstructing it from chat.</p>
-          </div>
-          <div className="glass rounded-[28px] p-5">
-            <p className="mono text-xs">http://127.0.0.1:4173/checkout</p>
-            <p className="mt-3 text-sm">Expected: POST /api/checkout returns 200</p>
-            <p className="mt-1 text-sm">Actual: POST /api/checkout returns 500</p>
-          </div>
-        </section>
-
-        <section className="page-shell grid items-center gap-10 py-16 lg:grid-cols-[0.85fr_1.15fr]">
-          <div>
-            <p className="text-sm ice">04 · Prove the fix</p>
-            <h2 className="mt-3 text-4xl">Verification stores a real pass or fail.</h2>
-            <p className="mt-4 muted">The supported demo scenario checks checkout status, visible state, and whether the console error remains. Mint is reserved for verified.</p>
-          </div>
-          <div className="solid rounded-[28px] p-5">
-            <p className="text-sm mint">Verified states only</p>
-            <p className="mono mt-3 text-sm">expected 200 · actual 500 · Failed</p>
-            <p className="mt-2 text-sm muted">Arbitrary recordings are not replayed.</p>
+        <section className="mt-20 border-y border-[var(--line)] bg-[var(--paper)]">
+          <div className="page-shell grid gap-8 py-16 lg:grid-cols-[280px_1fr]">
+            <div>
+              <p className="text-sm ice">01</p>
+              <h2 className="mt-2 text-4xl">Capture the failure</h2>
+              <p className="mt-4 muted">An explicit session on the selected tab. Clicks, navigation, submits, timestamps. No typed values.</p>
+            </div>
+            <div className="grid gap-px bg-[var(--line)] md:grid-cols-[1.2fr_0.8fr]">
+              <div className="bg-[var(--solid)] p-6">
+                <p className="mono text-xs ice">session timeline</p>
+                <ol className="mt-4 space-y-3 text-sm">
+                  <li className="flex justify-between border-b border-[var(--line)] pb-2"><span>click add-aurora-lamp</span><span className="mono muted">12:00:01</span></li>
+                  <li className="flex justify-between border-b border-[var(--line)] pb-2"><span>navigation /checkout</span><span className="mono muted">12:00:04</span></li>
+                  <li className="flex justify-between"><span>submit Pay now</span><span className="mono muted">12:00:07</span></li>
+                </ol>
+              </div>
+              <div className="bg-[var(--paper)] p-6">
+                <p className="text-xs uppercase tracking-[0.16em] muted">Controls</p>
+                <p className="mt-3 text-sm">Start · Pause · Mark bug · Stop</p>
+                <p className="mt-6 text-sm muted">Capture stays off until the session starts.</p>
+              </div>
+            </div>
           </div>
         </section>
 
         <section className="page-shell py-16">
-          <p className="text-sm ice">Interactive seeded report</p>
-          <h2 className="mt-3 text-4xl">Inspect the evidence without an account.</h2>
-          <div className="mt-8">
-            <InteractiveDemo />
+          <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
+            <div className="solid min-h-[280px] p-6">
+              <p className="mono text-xs">evidence split</p>
+              <div className="mt-6 grid gap-6 md:grid-cols-3">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.16em] muted">Console</p>
+                  <p className="mono mt-3 text-sm text-[var(--danger)]">Checkout failed 500</p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.16em] muted">Request</p>
+                  <p className="mono mt-3 text-sm">POST /api/checkout</p>
+                  <p className="mono text-sm">status 500</p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.16em] muted">Environment</p>
+                  <p className="mono mt-3 text-sm">Chrome · 1280×800</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm ice">02</p>
+              <h2 className="mt-2 text-4xl">Understand the evidence</h2>
+              <p className="mt-4 muted">The failure separates into console, network, screenshot, and environment instead of a one-line ticket.</p>
+            </div>
           </div>
         </section>
 
-        <section className="page-shell py-12">
+        <section className="border-y border-[var(--line)] bg-[var(--paper)]">
+          <div className="page-shell grid gap-8 py-16 lg:grid-cols-[280px_1fr]">
+            <div>
+              <p className="text-sm ice">03</p>
+              <h2 className="mt-2 text-4xl">Reproduce the bug</h2>
+              <p className="mt-4 muted">The next person walks the same path with the URL, steps, and expected versus actual result attached.</p>
+            </div>
+            <div className="solid p-6">
+              <p className="mono text-xs">http://127.0.0.1:4173/checkout</p>
+              <div className="mt-6 grid gap-6 md:grid-cols-2">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.16em] muted">Expected</p>
+                  <p className="mt-2">POST /api/checkout returns 200</p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.16em] muted">Actual</p>
+                  <p className="mt-2">POST /api/checkout returns 500</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="page-shell py-16">
+          <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
+            <div className="solid p-6">
+              <p className="text-xs uppercase tracking-[0.16em] muted">Verification run</p>
+              <p className="mono mt-4 text-sm">expected checkout 200</p>
+              <p className="mono mt-2 text-sm">actual 500</p>
+              <p className="mt-4 text-sm">Failed</p>
+              <p className="mt-6 text-xs muted">Mint appears only after a verified pass. Arbitrary recordings are not replayed.</p>
+            </div>
+            <div>
+              <p className="text-sm ice">04</p>
+              <h2 className="mt-2 text-4xl">Prove the fix</h2>
+              <p className="mt-4 muted">The supported demo scenario stores a real pass or fail with the response, visible state, and console result.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y border-[var(--line)] bg-[var(--paper)] py-16">
+          <div className="page-shell">
+            <p className="text-sm ice">Seeded report</p>
+            <h2 className="mt-2 text-4xl">Inspect the evidence without an account.</h2>
+            <div className="mt-8">
+              <InteractiveDemo />
+            </div>
+          </div>
+        </section>
+
+        <section className="page-shell grid gap-10 py-16 md:grid-cols-[220px_1fr]">
           <h2 className="text-3xl">FAQ</h2>
-          <div className="mt-6 divide-y divide-[var(--line)]">
+          <dl className="space-y-8">
             {faqs.map(([q, a]) => (
-              <div key={q} className="py-4">
-                <h3 className="text-lg">{q}</h3>
-                <p className="mt-2 text-sm muted">{a}</p>
+              <div key={q}>
+                <dt className="text-lg">{q}</dt>
+                <dd className="mt-2 text-sm muted">{a}</dd>
               </div>
             ))}
-          </div>
-        </section>
-
-        <section className="page-shell pb-8">
-          <div className="glass-thick flex flex-col gap-4 rounded-[28px] p-8 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-3xl">Capture the next bug with the evidence attached</h2>
-              <p className="mt-2 muted">Create a project, install the extension, record the session.</p>
-            </div>
-            <Link href="/signup" className="rounded-full bg-[var(--violet)] px-5 py-2.5 text-white">Create an account</Link>
-          </div>
+          </dl>
         </section>
       </main>
       <SiteFooter />

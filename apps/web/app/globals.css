@@ -3,95 +3,76 @@
 @tailwind utilities;
 
 :root {
-  --bg: #e7edf4;
-  --graphite: #d5dee9;
-  --midnight: #f4f7fb;
-  --glass: rgba(255, 255, 255, 0.42);
-  --glass-thick: rgba(248, 251, 255, 0.78);
-  --solid: #f7f9fc;
+  --bg: #dfe7f1;
+  --paper: #f3f6fb;
+  --ink: #101722;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-thick: rgba(255, 255, 255, 0.86);
+  --solid: #f8fbff;
   --text: #101722;
-  --muted: #3d4b60;
-  --line: rgba(16, 23, 34, 0.12);
-  --edge: rgba(255, 255, 255, 0.85);
-  --violet: #5a4fe0;
-  --ice: #1a7394;
+  --muted: #3a4a60;
+  --line: rgba(16, 23, 34, 0.14);
+  --violet: #4d43d4;
+  --ice: #176f90;
   --mint: #0d7a64;
   --danger: #b42318;
-  --shadow: 0 24px 60px rgba(16, 23, 34, 0.12);
-  --inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow: 0 30px 80px rgba(16, 23, 34, 0.14);
 }
 
 .dark {
-  --bg: #07090e;
-  --graphite: #121722;
-  --midnight: #0b1018;
-  --glass: rgba(18, 24, 36, 0.46);
-  --glass-thick: rgba(14, 19, 30, 0.82);
+  --bg: #06080d;
+  --paper: #0c1119;
+  --ink: #e7eef8;
+  --glass: rgba(16, 22, 34, 0.5);
+  --glass-thick: rgba(12, 17, 27, 0.88);
   --solid: #101722;
   --text: #e7eef8;
   --muted: #9aabc2;
-  --line: rgba(214, 226, 242, 0.12);
-  --edge: rgba(255, 255, 255, 0.16);
+  --line: rgba(214, 226, 242, 0.14);
   --violet: #8d82ff;
   --ice: #86cce4;
   --mint: #7ddec4;
   --danger: #ff8b8b;
-  --shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
-  --inset: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow: 0 36px 90px rgba(0, 0, 0, 0.48);
 }
 
 html, body {
   min-height: 100%;
   color: var(--text);
   background:
-    radial-gradient(900px 480px at 12% -8%, rgba(141, 130, 255, 0.16), transparent 55%),
-    radial-gradient(720px 420px at 92% 8%, rgba(134, 204, 228, 0.1), transparent 50%),
-    linear-gradient(180deg, var(--midnight), var(--bg) 38%, var(--graphite));
+    linear-gradient(180deg, rgba(77, 67, 212, 0.08), transparent 28%),
+    repeating-linear-gradient(90deg, transparent 0 79px, rgba(16, 23, 34, 0.035) 80px),
+    var(--bg);
 }
 
-body {
-  font-family: var(--font-ui), "Segoe UI", sans-serif;
-}
-
-h1, h2, .display {
-  font-family: var(--font-display), Georgia, serif;
-  letter-spacing: -0.03em;
-}
-
-.mono, code, kbd {
-  font-family: var(--font-mono), ui-monospace, monospace;
-}
-
-.glass {
+.dark body,
+.dark {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 28%),
-    var(--glass);
-  border: 1px solid transparent;
-  background-clip: padding-box;
-  box-shadow: var(--shadow), var(--inset), 0 0 0 1px var(--line);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    linear-gradient(180deg, rgba(141, 130, 255, 0.1), transparent 26%),
+    repeating-linear-gradient(90deg, transparent 0 79px, rgba(255, 255, 255, 0.025) 80px),
+    var(--bg);
 }
 
-.glass-thick {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 32%),
-    var(--glass-thick);
-  box-shadow: var(--shadow), var(--inset), 0 0 0 1px var(--line);
-  backdrop-filter: blur(22px) saturate(1.15);
-  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+body { font-family: var(--font-ui), "Segoe UI", sans-serif; }
+h1, h2, .display { font-family: var(--font-display), Georgia, serif; letter-spacing: -0.035em; }
+.mono, code, kbd { font-family: var(--font-mono), ui-monospace, monospace; }
+
+.glass, .glass-thick {
+  background: linear-gradient(180deg, rgba(255,255,255,0.1), transparent 30%), var(--glass-thick);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.16), 0 0 0 1px var(--line);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
 }
 
 .solid {
   background: var(--solid);
   border: 1px solid var(--line);
-  box-shadow: var(--inset);
 }
 
-.prism-rule {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--violet), var(--ice), transparent);
-  opacity: 0.55;
+.workspace {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .muted { color: var(--muted); }
@@ -100,15 +81,23 @@ h1, h2, .display {
 .mint { color: var(--mint); }
 
 .page-shell {
-  width: min(1180px, calc(100% - 2rem));
+  width: min(1240px, calc(100% - 2rem));
   margin-inline: auto;
 }
 
-.hover-lift {
-  transition: transform 160ms ease, box-shadow 160ms ease;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--solid);
+  padding: 0.55rem 0.9rem;
+  font-size: 0.875rem;
 }
-.hover-lift:hover {
-  transform: translateY(-2px);
+.btn-primary {
+  background: var(--violet);
+  border-color: transparent;
+  color: white;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,7 +106,6 @@ h1, h2, .display {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .hover-lift:hover { transform: none; }
 }
 
 :focus-visible {

@@ -11,7 +11,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
 
   return (
     <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
-      <div className="page-shell glass-thick flex items-center justify-between gap-3 rounded-full px-4 py-2.5">
+      <div className="page-shell glass-thick flex items-center justify-between gap-3 px-4 py-2.5">
         <Link href="/" aria-label="Reprism home" className="shrink-0">
           <Wordmark />
         </Link>
@@ -20,11 +20,11 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
           <Link href="/privacy">Privacy</Link>
           <a href={githubRepoUrl()}>GitHub</a>
           {signedIn ? (
-            <Link href="/app" className="rounded-full bg-[var(--violet)] px-3 py-1.5 text-white">Dashboard</Link>
+            <Link href="/app" className="btn-primary px-3 py-1.5 text-white">Dashboard</Link>
           ) : (
             <>
               <Link href="/login">Log in</Link>
-              <Link href="/signup" className="rounded-full bg-[var(--violet)] px-3 py-1.5 text-white">Sign up</Link>
+              <Link href="/signup" className="btn-primary px-3 py-1.5 text-white">Sign up</Link>
             </>
           )}
           <ThemeToggle />

@@ -38,6 +38,7 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
+  const [projectsLoaded, setProjectsLoaded] = useState(false);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [projectId, setProjectId] = useState("");
   const [state, setState] = useState<CaptureState | null>(null);
@@ -70,6 +71,7 @@ export default function App() {
 
   useEffect(() => {
     if (!session) return;
+    setProjectsLoaded(false);
     fetch(`${appUrl}/api/projects`, {
       headers: { Authorization: `Bearer ${session.access_token}` },
     })
@@ -84,8 +86,12 @@ export default function App() {
       .then((data) => {
         setProjects(data.projects || []);
         if (data.projects?.[0]) setProjectId(data.projects[0].id);
+        setProjectsLoaded(true);
       })
-      .catch(() => setError("Could not load projects. Is the web app running?"));
+      .catch(() => {
+        setProjectsLoaded(true);
+        setError("Could not load projects. Is the web app running?");
+      });
   }, [session]);
 
   const recording = Boolean(state?.recording);
@@ -174,19 +180,21 @@ export default function App() {
     return (
       <main>
         <div className="brand"><h1>Reprism</h1></div>
-        <p className="muted">Sign in with the same account as the dashboard.</p>
-        <form onSubmit={login} className="card">
-          <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required /></label>
-          <label>Password
-            <span className="pass">
-              <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? "text" : "password"} required />
-              <button type="button" onClick={() => setShowPassword((value) => !value)}>{showPassword ? "Hide" : "Show"}</button>
-            </span>
-          </label>
-          {error ? <p className="error">{error}</p> : null}
-          <button type="submit" disabled={authBusy}>{authBusy ? "Signing in…" : "Log in"}</button>
-        </form>
-        <p className="muted">Typed values, passwords, cookies, and tokens are never recorded.</p>
+        <div className="section">
+          <p className="muted">Sign in with the same account as the dashboard.</p>
+          <form onSubmit={login}>
+            <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required /></label>
+            <label>Password
+              <span className="pass">
+                <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? "text" : "password"} required />
+                <button type="button" onClick={() => setShowPassword((value) => !value)}>{showPassword ? "Hide" : "Show"}</button>
+              </span>
+            </label>
+            {error ? <p className="error">{error}</p> : null}
+            <button className="primary" type="submit" disabled={authBusy}>{authBusy ? "Signing in…" : "Log in"}</button>
+          </form>
+          <p className="muted">Typed values, passwords, cookies, and tokens are never recorded.</p>
+        </div>
       </main>
     );
   }
@@ -197,7 +205,7 @@ export default function App() {
         <h1>Reprism</h1>
         {recording ? <span className="rec">{paused ? "Paused" : "Recording"}</span> : null}
       </div>
-      <div className="card">
+      <div className="section">
         <label>
           Project
           <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
@@ -206,18 +214,19 @@ export default function App() {
             ))}
           </select>
         </label>
-        {!projects.length ? <p className="muted">No projects yet. Create one in the dashboard.</p> : null}
+        {!projectsLoaded ? <p className="muted">Loading projects…</p> : null}
+        {projectsLoaded && !projects.length ? <p className="muted">No projects yet. Create one in the dashboard.</p> : null}
       </div>
 
       {!recording && !state?.steps.length ? (
-        <div className="card">
+        <div className="section">
           <p>Recording uses the debugger API to read console errors and failed requests on the selected tab. Chrome may show a debug banner. Capture starts only after you press Start.</p>
-          <button onClick={() => send("start")}>Start recording</button>
+          <button className="primary" onClick={() => send("start")}>Start recording</button>
         </div>
       ) : null}
 
       {recording ? (
-        <div className="card">
+        <div className="section">
           <div className="row">
             {paused ? <button onClick={() => send("resume")}>Resume</button> : <button className="ghost" onClick={() => send("pause")}>Pause</button>}
             <button onClick={() => send("mark")}>Mark bug</button>
@@ -229,7 +238,7 @@ export default function App() {
       ) : null}
 
       {!recording && state && (state.steps.length > 0 || state.marked) ? (
-        <div className="card">
+        <div className="section">
           <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
           <label>Description<textarea value={description} onChange={(e) => setDescription(e.target.value)} /></label>
           <label>Expected<textarea value={expected} onChange={(e) => setExpected(e.target.value)} /></label>
@@ -250,12 +259,12 @@ export default function App() {
               <button className="ghost" onClick={() => send("remove-screenshot", { index })}>Remove</button>
             </div>
           ))}
-          <button disabled={busy} onClick={submit}>{busy ? "Submitting…" : "Submit report"}</button>
+          <button className="primary" disabled={busy} onClick={submit}>{busy ? "Submitting…" : "Submit report"}</button>
         </div>
       ) : null}
 
       {reportUrl ? (
-        <div className="card">
+        <div className="section">
           <p>Report submitted.</p>
           <button onClick={() => chrome.tabs.create({ url: reportUrl })}>Open dashboard report</button>
           <button className="ghost" onClick={() => navigator.clipboard.writeText(reportUrl)}>Copy link</button>

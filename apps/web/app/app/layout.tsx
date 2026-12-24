@@ -11,8 +11,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!data.user) redirect("/login");
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[228px_1fr]">
-      <aside className="glass-thick m-3 rounded-[24px] md:sticky md:top-3 md:h-[calc(100vh-24px)]">
+    <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
+      <aside className="border-b border-[var(--line)] bg-[var(--paper)] md:sticky md:top-0 md:h-screen md:border-b-0 md:border-r">
         <div className="flex items-center justify-between p-4">
           <Link href="/app" className="shrink-0">
             <Wordmark />

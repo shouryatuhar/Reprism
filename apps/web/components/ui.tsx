@@ -9,9 +9,9 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50",
-        variant === "primary" && "bg-[var(--violet)] text-white hover:opacity-90",
-        variant === "ghost" && "glass hover-lift",
+        "inline-flex items-center justify-center gap-2 border border-[var(--line)] px-4 py-2 text-sm font-medium transition disabled:opacity-50",
+        variant === "primary" && "border-transparent bg-[var(--violet)] text-white hover:opacity-90",
+        variant === "ghost" && "bg-[var(--solid)]",
         variant === "danger" && "bg-[var(--danger)] text-white",
         className,
       )}
@@ -25,7 +25,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
     <input
       {...props}
       className={cn(
-        "mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--solid)] px-3 py-2 pr-14 text-sm text-[var(--text)]",
+        "mt-1 w-full border border-[var(--line)] bg-[var(--solid)] px-3 py-2 pr-14 text-sm text-[var(--text)]",
         props.className,
       )}
     />
@@ -37,7 +37,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
     <textarea
       {...props}
       className={cn(
-        "mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--solid)] px-3 py-2 text-sm text-[var(--text)]",
+        "mt-1 w-full border border-[var(--line)] bg-[var(--solid)] px-3 py-2 text-sm text-[var(--text)]",
         props.className,
       )}
     />

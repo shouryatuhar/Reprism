@@ -1,0 +1,2 @@
+-- Local seed is applied after auth users exist. Demo account is created by the setup script.
+-- Intentionally empty of fake dashboard data for signed-in users.

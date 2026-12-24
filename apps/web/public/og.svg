@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#07090d"/>
+  <path d="M180 120 280 180v120l-100 60-100-60V180z" fill="none" stroke="#8b7cff" stroke-width="6"/>
+  <text x="340" y="280" fill="#e8eef8" font-size="64" font-family="sans-serif">Reprism</text>
+  <text x="340" y="340" fill="#9aabc4" font-size="28" font-family="sans-serif">Every bug has a story. Reproduce it.</text>
+</svg>

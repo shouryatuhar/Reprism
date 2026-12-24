@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #eef2f7;
+  --bg-elev: rgba(255, 255, 255, 0.62);
+  --text: #121826;
+  --muted: #4b5870;
+  --line: rgba(18, 24, 38, 0.12);
+  --violet: #5b4dff;
+  --ice: #1f7fa3;
+  --mint: #0f8a70;
+  --danger: #b42318;
+  --shadow: 0 12px 40px rgba(18, 24, 38, 0.08);
+}
+
+.dark {
+  --bg: #07090d;
+  --bg-elev: rgba(20, 26, 38, 0.62);
+  --text: #e8eef8;
+  --muted: #9aabc4;
+  --line: rgba(232, 238, 248, 0.1);
+  --violet: #8b7cff;
+  --ice: #7ec8e3;
+  --mint: #7ddec4;
+  --danger: #ff8b8b;
+  --shadow: 0 16px 50px rgba(0, 0, 0, 0.35);
+}
+
+html, body {
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(139, 124, 255, 0.16), transparent 50%),
+    radial-gradient(900px 500px at 100% 0%, rgba(126, 200, 227, 0.12), transparent 46%),
+    var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+
+.glass {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.muted { color: var(--muted); }
+.accent { color: var(--violet); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+}

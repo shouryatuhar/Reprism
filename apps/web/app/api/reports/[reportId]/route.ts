@@ -1,34 +1,62 @@
 import { NextResponse } from "next/server";
 import { updateReportSchema } from "@reprism/shared";
-import { loadReportBundle } from "@/lib/reports";
+import { problem, readJson, uuid } from "@/lib/http";
+import { loadReportBundle, sanitizeStep } from "@/lib/reports";
+import { removeAttachmentTree } from "@/lib/storage";
 import { createRequestSupabase } from "@/lib/supabase/request";
 
-export async function GET(request: Request, { params }: { params: Promise<{ reportId: string }> }) {
+type Context = { params: Promise<{ reportId: string }> };
+
+export async function GET(request: Request, { params }: Context) {
   const { reportId } = await params;
+  if (!uuid.safeParse(reportId).success) return problem("Report not found.", 404);
   const { supabase, user } = await createRequestSupabase(request);
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const bundle = await loadReportBundle(supabase, reportId);
-  if (!bundle) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json(bundle);
+  if (!user) return problem("Sign in again to open this report.", 401);
+  try {
+    const bundle = await loadReportBundle(supabase, reportId);
+    return bundle ? NextResponse.json(bundle) : problem("Report not found.", 404);
+  } catch {
+    return problem("Could not load the report.", 500);
+  }
 }
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ reportId: string }> }) {
+export async function PATCH(request: Request, { params }: Context) {
   const { reportId } = await params;
+  if (!uuid.safeParse(reportId).success) return problem("Report not found.", 404);
   const { supabase, user } = await createRequestSupabase(request);
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const parsed = updateReportSchema.safeParse(await request.json());
-  if (!parsed.success) return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+  if (!user) return problem("Sign in again to edit this report.", 401);
+  const parsed = updateReportSchema.safeParse(await readJson(request));
+  if (!parsed.success || !Object.keys(parsed.data).length) return problem("Check the report details.", 400);
 
-  const { error } = await supabase.from("reports").update(parsed.data).eq("id", reportId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  const { steps, ...patch } = parsed.data;
+  const { data, error } = await supabase.rpc("replace_report_steps", {
+    target_id: reportId,
+    patch,
+    steps: steps?.map((step, index) => {
+      const { metadata: _metadata, ...sanitized } = sanitizeStep({ ...step, position: index });
+      return sanitized;
+    }) ?? null,
+  });
+  if (error) return problem("Could not save the report.", 500);
+  return data ? NextResponse.json({ ok: true }) : problem("Report not found.", 404);
+}
 
-  if (parsed.data.steps) {
-    await supabase.from("reproduction_steps").delete().eq("report_id", reportId);
-    if (parsed.data.steps.length) {
-      await supabase.from("reproduction_steps").insert(
-        parsed.data.steps.map((step) => ({ ...step, report_id: reportId })),
-      );
-    }
+export async function DELETE(request: Request, { params }: Context) {
+  const { reportId } = await params;
+  if (!uuid.safeParse(reportId).success) return problem("Report not found.", 404);
+  const { supabase, user } = await createRequestSupabase(request);
+  if (!user) return problem("Sign in again to delete this report.", 401);
+
+  const { data, error } = await supabase.from("reports").select("project_id").eq("id", reportId).maybeSingle();
+  if (error) return problem("Could not load the report.", 500);
+  if (!data) return problem("Report not found.", 404);
+
+  try {
+    await removeAttachmentTree(supabase, `${user.id}/${reportId}`);
+    const deletion = await supabase.from("reports").delete().eq("id", reportId);
+    if (deletion.error) throw deletion.error;
+    return NextResponse.json({ projectId: data.project_id });
+  } catch {
+    return problem("Could not finish deleting the report. You can retry.", 500);
   }
-  return NextResponse.json({ ok: true });
 }

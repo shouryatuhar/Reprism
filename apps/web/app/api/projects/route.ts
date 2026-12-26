@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJson } from "@/lib/http";
 import { createProjectSchema } from "@reprism/shared";
 import { createRequestSupabase } from "@/lib/supabase/request";
 
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const { supabase, user } = await createRequestSupabase(request);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const parsed = createProjectSchema.safeParse(await request.json());
+  const parsed = createProjectSchema.safeParse(await readJson(request));
   if (!parsed.success) return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   const { data, error } = await supabase
     .from("projects")

@@ -18,9 +18,9 @@ TypeScript monorepo. pnpm workspaces and Turborepo. No microservices.
 1. User signs in on the web app or extension (same Supabase account).
 2. Extension starts an explicit recording session on the selected tab.
 3. Content script records interactions. Service worker records console and failed network via `chrome.debugger`.
-4. Capture lives in IndexedDB until submit. Preferences and session live in `chrome.storage`.
+4. The service worker serializes capture writes and stores evidence in IndexedDB. Draft fields and the extension session live in `chrome.storage`.
 5. Extension posts a Zod-validated payload to `POST /api/reports` with the user JWT.
-6. Web stores the report in Postgres, screenshots in private Storage.
+6. The API stages screenshots in private Storage. The database inserts the report, evidence, and attachment references in one transaction, using the capture ID to make retries safe.
 7. Dashboard reads via RLS. Share links store a SHA-256 hash of an unguessable token. `/r/[shareToken]` resolves on the server.
 
 ## Auth and access
@@ -29,11 +29,11 @@ Supabase Auth (email/password, session cookies on web, stored session on extensi
 
 ## Storage
 
-Private bucket `attachments`. Signed URLs for viewing. Size limits on upload.
+Private bucket `attachments`. The dashboard uses signed URLs. Each screenshot request for a shared report validates the share token and expiry again before reading the object.
 
 ## Verification
 
-`packages/test-runner` opens only `DEMO_TARGET_ORIGIN` (default `http://127.0.0.1:4173`). It runs configured actions, checks URL or visible state, API response, and whether the console error remains. Results persist on `verification_runs`.
+`packages/test-runner` opens only `DEMO_TARGET_ORIGIN` (default `http://127.0.0.1:4173`). It runs the built-in checkout steps and checks the page, checkout response, visible result, and console errors. The Node route persists each result on `verification_runs`. See the README for supported hosts and how to run the demo.
 
 ## Local without hosted credentials
 

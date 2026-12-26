@@ -31,12 +31,16 @@ export function sanitizeUrl(raw: string | null | undefined): string {
         kept.set(key, redactSecrets(value));
       }
     });
+    if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+    url.username = "";
+    url.password = "";
+    url.pathname = redactSecrets(url.pathname);
     url.search = kept.toString();
     url.hash = "";
     if (url.origin === "http://local.invalid") {
-      return `${url.pathname}${url.search}`;
+      return `${url.pathname}${url.search}`.slice(0, 2048);
     }
-    return url.toString();
+    return url.toString().slice(0, 2048);
   } catch {
     return redactSecrets(String(raw)).slice(0, 2048);
   }

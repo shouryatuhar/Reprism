@@ -1,62 +1,42 @@
 export default defineContentScript({
   matches: ["http://*/*", "https://*/*"],
-  runAt: "document_idle",
+  runAt: "document_start",
   main() {
-    const send = (payload: unknown) => {
-      chrome.runtime.sendMessage({ type: "capture-event", payload }).catch(() => undefined);
-    };
+    const scope = globalThis as typeof globalThis & { reprismContentInstalled?: boolean };
+    if (scope.reprismContentInstalled) return;
+    scope.reprismContentInstalled = true;
 
-    const describeEl = (el: Element | null) => {
-      if (!el || !(el instanceof HTMLElement)) return { selector: "", label: "" };
-      const testid = el.getAttribute("data-testid");
-      const selector = testid
-        ? `[data-testid="${testid}"]`
-        : el.id
-          ? `#${el.id}`
-          : el.tagName.toLowerCase();
-      const label = (el.getAttribute("aria-label") || el.innerText || el.getAttribute("name") || "")
-        .trim()
-        .slice(0, 80);
-      return { selector, label };
-    };
+    function send(action: "click" | "submit" | "metadata", details: object) {
+      chrome.runtime.sendMessage({
+        type: "capture-event", payload: { action, url: location.href, ...details },
+      }).catch(() => undefined);
+    }
 
-    document.addEventListener(
-      "click",
-      (event) => {
-        const target = event.target instanceof Element ? event.target.closest("a,button,input,[role=button]") || event.target : null;
-        const info = describeEl(target);
-        send({
-          action: "click",
-          ...info,
-          url: location.href,
-          timestamp: new Date().toISOString(),
-        });
-      },
-      true,
-    );
+    function selector(target: Element | null) {
+      if (!target) return "";
+      const testId = target.getAttribute("data-testid");
+      if (testId) return `[data-testid="${CSS.escape(testId)}"]`;
+      return target.id ? `#${CSS.escape(target.id)}` : target.tagName.toLowerCase();
+    }
 
-    document.addEventListener(
-      "submit",
-      (event) => {
-        const info = describeEl(event.target instanceof Element ? event.target : null);
-        send({
-          action: "submit",
-          ...info,
-          url: location.href,
-          timestamp: new Date().toISOString(),
-        });
-      },
-      true,
-    );
+    document.addEventListener("click", (event) => {
+      if (!event.isTrusted || !(event.target instanceof Element)) return;
+      const target = event.target.closest("a,button,input,[role=button]") || event.target;
+      send("click", { selector: selector(target) });
+    }, true);
 
-    const notifyNav = () => {
-      send({
-        action: "navigation",
-        url: location.href,
-        timestamp: new Date().toISOString(),
-      });
-    };
-    window.addEventListener("popstate", notifyNav);
-    notifyNav();
+    document.addEventListener("submit", (event) => {
+      if (!event.isTrusted) return;
+      send("submit", { selector: selector(event.target instanceof Element ? event.target : null) });
+    }, true);
+
+    function viewport() {
+      send("metadata", { viewport: { width: window.innerWidth, height: window.innerHeight } });
+    }
+
+    chrome.runtime.onMessage.addListener((message) => {
+      if (message.type === "request-viewport") viewport();
+    });
+    window.addEventListener("DOMContentLoaded", viewport, { once: true });
   },
 });

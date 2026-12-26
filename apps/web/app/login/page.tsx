@@ -7,14 +7,15 @@ import { AuthDivider, AuthShell } from "@/components/auth-shell";
 import { GoogleButton } from "@/components/google-button";
 import { PasswordField } from "@/components/password-field";
 import { Button, Input } from "@/components/ui";
+import { safeAuthRedirect } from "@/lib/auth-redirect";
 import { publicAuthError } from "@/lib/auth-messages";
 import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") || "/app";
-  const [error, setError] = useState("");
+  const next = safeAuthRedirect(params.get("next"));
+  const [error, setError] = useState(params.has("error") ? "That sign-in link could not be used. Try signing in again." : "");
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {

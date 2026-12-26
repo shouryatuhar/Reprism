@@ -1,6 +1,7 @@
 import { chromium, type Browser } from "playwright";
 import {
   DEFAULT_DEMO_ORIGIN,
+  sanitizeConsoleMessage,
   type VerificationResult,
   type VerificationScenario,
 } from "@reprism/shared";
@@ -37,31 +38,40 @@ export async function runVerification(options: RunOptions = {}): Promise<Verific
   }
 
   const origin = options.origin || scenario.origin || DEFAULT_DEMO_ORIGIN;
-  assertAuthorizedDemoOrigin(origin);
+  const authorized = assertAuthorizedDemoOrigin(origin);
 
   let browser: Browser | undefined;
   try {
-    browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage();
+    browser = await chromium.launch({ headless: true, timeout: 10_000 });
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    await context.route("**/*", (route) => {
+      if (new URL(route.request().url()).origin !== authorized.origin) return route.abort();
+      return route.continue();
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5_000);
+    page.setDefaultNavigationTimeout(5_000);
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
+      if (msg.type() === "error") consoleErrors.length < 20 && consoleErrors.push(sanitizeConsoleMessage(msg.text()));
     });
 
-    await page.goto(origin, { waitUntil: "networkidle" });
+    await page.goto(authorized.origin, { waitUntil: "domcontentloaded" });
     await page.getByTestId("add-aurora-lamp").click();
     await page.getByTestId("nav-cart").click();
     await page.getByTestId("go-checkout").click();
     await page.getByTestId("checkout-name").fill("Demo Buyer");
-    await page.getByTestId("pay-now").click();
-
-    const checkoutResponse = await page.waitForResponse(
-      (res) => res.url().includes("/api/checkout") && res.request().method() === "POST",
-      { timeout: 8000 },
-    );
+    const [checkoutResponse] = await Promise.all([
+      page.waitForResponse(
+        (res) => res.url() === `${authorized.origin}/api/checkout` && res.request().method() === "POST",
+        { timeout: 8_000 },
+      ),
+      page.getByTestId("pay-now").click(),
+    ]);
     const apiStatus = checkoutResponse.status();
-    await page.waitForTimeout(300);
-    const statusText = (await page.getByTestId("checkout-status").textContent()) || "";
+    const status = page.getByTestId("checkout-status");
+    await status.filter({ hasText: /Order placed|Checkout failed/ }).waitFor({ state: "visible" });
+    const statusText = (await status.textContent()) || "";
     const currentUrl = page.url();
 
     if (options.screenshotPath) {
@@ -99,7 +109,7 @@ export async function runVerification(options: RunOptions = {}): Promise<Verific
       },
     ];
 
-    const passed = apiStatus === expectedStatus && checks[0].passed && checks[3].passed;
+    const passed = checks.every((check) => check.passed);
     return {
       status: passed ? "passed" : "failed",
       summary: passed
@@ -117,7 +127,7 @@ export async function runVerification(options: RunOptions = {}): Promise<Verific
   } catch (error) {
     return {
       status: "failed",
-      summary: error instanceof Error ? error.message : "Verification failed",
+      summary: error instanceof Error ? error.message.slice(0, 2000) : "Verification failed",
       checks: [
         {
           name: "runner",

@@ -8,6 +8,7 @@ import { githubRepoUrl } from "@/lib/utils";
 
 export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
+  const repository = githubRepoUrl();
 
   return (
     <header className="sticky top-0 z-30 px-3 pt-3">
@@ -18,7 +19,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
         <nav className="hidden items-center gap-3 text-sm md:flex">
           <Link href="/demo">Demo</Link>
           <Link href="/privacy">Privacy</Link>
-          <a href={githubRepoUrl()}>GitHub</a>
+          {repository ? <a href={repository} target="_blank" rel="noreferrer">GitHub ↗</a> : null}
           {signedIn ? (
             <Link href="/app" className="btn-primary px-3 py-1.5 text-white">Dashboard</Link>
           ) : (
@@ -45,7 +46,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
         <div className="nav-float glass mt-2 grid gap-2 p-3 text-sm md:hidden">
           <Link href="/demo" onClick={() => setOpen(false)}>Demo</Link>
           <Link href="/privacy" onClick={() => setOpen(false)}>Privacy</Link>
-          <a href={githubRepoUrl()}>GitHub</a>
+          {repository ? <a href={repository} target="_blank" rel="noreferrer">GitHub ↗</a> : null}
           {signedIn ? (
             <Link href="/app">Dashboard</Link>
           ) : (
@@ -61,6 +62,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
 }
 
 export function SiteFooter() {
+  const repository = githubRepoUrl();
   return (
     <footer className="mt-16 px-4 py-10 text-sm muted">
       <div className="page-shell flex flex-wrap justify-between gap-4">
@@ -68,7 +70,7 @@ export function SiteFooter() {
         <div className="flex flex-wrap gap-4">
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
-          <a href={githubRepoUrl()}>GitHub</a>
+          {repository ? <a href={repository} target="_blank" rel="noreferrer">GitHub ↗</a> : null}
         </div>
       </div>
     </footer>

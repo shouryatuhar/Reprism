@@ -1,79 +1,64 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, EmptyState } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
+import { uuid } from "@/lib/http";
+import { pageSize, reportPage, ReportFilters, ReportPagination, type Filters } from "@/components/report-filters";
 import { ProjectActions } from "@/components/project-actions";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { REPORT_STATUS_LABELS, SEVERITY_LABELS } from "@reprism/shared";
+import { REPORT_STATUS_LABELS, SEVERITY_LABELS, reportStatusSchema, severitySchema } from "@reprism/shared";
 
 export default async function ProjectDetailPage({
   params,
   searchParams,
 }: {
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ q?: string; status?: string; severity?: string }>;
+  searchParams: Promise<Filters>;
 }) {
   const { projectId } = await params;
+  if (!uuid.safeParse(projectId).success) notFound();
   const filters = await searchParams;
+  const offset = (reportPage(filters) - 1) * pageSize;
   const supabase = await createServerSupabase();
-  const { data: project } = await supabase.from("projects").select("*").eq("id", projectId).maybeSingle();
+  const { data: project, error: projectError } = await supabase.from("projects").select("*").eq("id", projectId).maybeSingle();
+  if (projectError) throw new Error("Could not load the project.");
   if (!project) notFound();
 
   let query = supabase
     .from("reports")
-    .select("id, title, status, severity, created_at")
+    .select("id, title, status, severity, created_at", { count: "exact" })
     .eq("project_id", projectId)
-    .order("created_at", { ascending: false });
-  if (filters.q) query = query.ilike("title", `%${filters.q}%`);
-  if (filters.status) query = query.eq("status", filters.status);
-  if (filters.severity) query = query.eq("severity", filters.severity);
-  const { data: reports } = await query;
+    .order("created_at", { ascending: false }).order("id").range(offset, offset + pageSize - 1);
+  const status = reportStatusSchema.safeParse(filters.status);
+  const severity = severitySchema.safeParse(filters.severity);
+  if (filters.q?.trim()) query = query.ilike("title", `%${filters.q.trim().slice(0, 160)}%`);
+  if (status.success) query = query.eq("status", status.data);
+  if (severity.success) query = query.eq("severity", severity.data);
+  const { data: reports, count, error } = await query;
+  if (error) throw new Error("Could not load reports.");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <p className="text-sm muted">
         <Link href="/app/projects">Projects</Link> / {project.name}
       </p>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">{project.name}</h1>
-          <p className="muted">{project.description || "No description"}</p>
-          {project.url ? <p className="text-sm">{project.url}</p> : null}
-        </div>
-        <ProjectActions project={project} />
-      </div>
-      <form className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={filters.q} placeholder="Search reports" className="rounded-lg border border-[var(--line)] bg-transparent px-3 py-2 text-sm" />
-        <select name="status" defaultValue={filters.status || ""} className="rounded-lg border border-[var(--line)] bg-transparent px-3 py-2 text-sm">
-          <option value="">All statuses</option>
-          {Object.entries(REPORT_STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
-        <select name="severity" defaultValue={filters.severity || ""} className="rounded-lg border border-[var(--line)] bg-transparent px-3 py-2 text-sm">
-          <option value="">All severities</option>
-          {Object.entries(SEVERITY_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
-        <button className="rounded-lg glass px-3 py-2 text-sm">Filter</button>
-      </form>
-      {!reports?.length ? (
-        <EmptyState title="No reports" body="Record a bug with the extension and submit it to this project." />
-      ) : (
-        <Card>
-          <ul className="divide-y divide-[var(--line)]">
+      <div className="workspace project-workspace">
+        <header className="project-head">
+          <div><p className="eyebrow">Project / {String(count ?? 0).padStart(2, "0")} reports</p><h1>{project.name}</h1>{project.description ? <p className="muted whitespace-pre-wrap">{project.description}</p> : null}</div>
+          {project.url ? <a className="mono url-wrap" href={project.url} target="_blank" rel="noreferrer">{project.url} ↗</a> : null}
+        </header>
+        <div className="project-toolbar"><ReportFilters filters={filters} /><ProjectActions project={project} /></div>
+        <div className="project-list-head eyebrow"><span>Report</span><span>Severity</span><span>Status</span><span>Captured</span></div>
+        {!reports?.length ? (
+          <div className="p-5"><EmptyState title="No reports" body={filters.q || filters.status || filters.severity ? "No reports match these filters." : "Record a bug with the extension and submit it to this project."} /></div>
+        ) : (
+          <ul className="project-report-list">
             {reports.map((report) => (
-              <li key={report.id} className="flex justify-between py-3 text-sm">
-                <Link href={`/app/reports/${report.id}`}>{report.title}</Link>
-                <span className="muted">
-                  {SEVERITY_LABELS[report.severity as keyof typeof SEVERITY_LABELS]} ·{" "}
-                  {REPORT_STATUS_LABELS[report.status as keyof typeof REPORT_STATUS_LABELS]}
-                </span>
-              </li>
+              <li key={report.id}><Link href={`/app/reports/${report.id}`}><strong>{report.title}</strong><span>{SEVERITY_LABELS[report.severity as keyof typeof SEVERITY_LABELS]}</span><span className={report.status === "verified" ? "mint" : "muted"}>{REPORT_STATUS_LABELS[report.status as keyof typeof REPORT_STATUS_LABELS]}</span><time className="mono muted">{new Date(report.created_at).toLocaleDateString()}</time></Link></li>
             ))}
           </ul>
-        </Card>
-      )}
+        )}
+        <ReportPagination filters={filters} base={`/app/projects/${projectId}`} total={count ?? 0} />
+      </div>
     </div>
   );
 }

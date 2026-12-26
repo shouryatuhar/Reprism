@@ -10,5 +10,5 @@ export function appUrl() {
 }
 
 export function githubRepoUrl() {
-  return process.env.GITHUB_REPO_URL || "https://github.com/shouryatuhar/Reprism";
+  return process.env.GITHUB_REPO_URL ?? "";
 }

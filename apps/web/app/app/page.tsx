@@ -1,22 +1,32 @@
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { pageSize, reportPage, ReportFilters, ReportPagination, type Filters } from "@/components/report-filters";
 import { loadReportBundle } from "@/lib/reports";
-import { REPORT_STATUS_LABELS, SEVERITY_LABELS } from "@reprism/shared";
+import { REPORT_STATUS_LABELS, SEVERITY_LABELS, reportStatusSchema, severitySchema } from "@reprism/shared";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Filters> }) {
+  const filters = await searchParams;
+  const offset = (reportPage(filters) - 1) * pageSize;
   const supabase = await createServerSupabase();
-  const { data: projects } = await supabase.from("projects").select("id, name");
+  let query = supabase.from("reports")
+    .select("id, title, status, severity, created_at, project_id, page_url, expected, actual, description", { count: "exact" })
+    .order("created_at", { ascending: false }).order("id").range(offset, offset + pageSize - 1);
+  const status = reportStatusSchema.safeParse(filters.status);
+  const severity = severitySchema.safeParse(filters.severity);
+  if (filters.q?.trim()) query = query.ilike("title", `%${filters.q.trim().slice(0, 160)}%`);
+  if (status.success) query = query.eq("status", status.data);
+  if (severity.success) query = query.eq("severity", severity.data);
+  const [projectResult, reportResult, openResult] = await Promise.all([
+    supabase.from("projects").select("id, name", { count: "exact" }),
+    query,
+    supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
+  ]);
+  if (projectResult.error || reportResult.error || openResult.error) throw new Error("Could not load the workspace.");
+  const projects = projectResult.data;
+  const reports = reportResult.data;
+  const reportCount = reportResult.count;
   const projectName = new Map((projects || []).map((project) => [project.id, project.name]));
-  const { data: reports } = await supabase
-    .from("reports")
-    .select("id, title, status, severity, created_at, project_id, page_url, expected, actual, description")
-    .order("created_at", { ascending: false })
-    .limit(20);
-  const { count: reportCount } = await supabase.from("reports").select("id", { count: "exact", head: true });
-  const { count: openCount } = await supabase
-    .from("reports")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "open");
+  const filtering = Boolean(filters.q || status.success || severity.success);
   const latest = reports?.[0];
   const latestBundle = latest ? await loadReportBundle(supabase, latest.id) : null;
 
@@ -28,15 +38,17 @@ export default async function DashboardPage() {
           <h1 className="text-2xl">Reports</h1>
         </div>
         <p className="mono text-xs muted">
-          {projects?.length ?? 0} projects · {reportCount ?? 0} reports · {openCount ?? 0} open
+          {projectResult.count ?? 0} projects · {reportCount ?? 0} {filtering ? "matching reports" : "reports"} · {openResult.count ?? 0} open
         </p>
       </div>
 
+      <div className="border-b border-[var(--line)] p-4"><ReportFilters filters={filters} /></div>
       {!reports?.length ? (
         <div className="px-4 py-10">
-          <h2 className="text-2xl">No reports yet</h2>
-          <p className="mt-2 muted">Create a project, load the extension, and record a bug on the selected tab.</p>
-          <Link href="/app/projects/new" className="btn mt-6 inline-flex">Create a project</Link>
+          <h2 className="text-2xl">{filtering || offset > 0 ? "No reports on this page" : "No reports yet"}</h2>
+          {filtering || offset > 0
+            ? <Link href="/app" className="btn mt-6 inline-flex">Show all reports</Link>
+            : <Link href="/app/onboarding" className="btn mt-6 inline-flex">Record your first bug</Link>}
         </div>
       ) : (
         <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
@@ -55,33 +67,12 @@ export default async function DashboardPage() {
                 <p className="mono url-wrap mt-1 text-[11px] ice">{report.page_url}</p>
               </Link>
             ))}
-            {latestBundle ? (
-              <div className="px-4 py-3">
-                <p className="text-[11px] uppercase tracking-[0.14em] muted">Open evidence</p>
-                <div className="solid mt-3 p-3">
-                  <p className="text-[11px] uppercase tracking-[0.14em] muted">Timeline</p>
-                  <ol className="mt-2 space-y-1">
-                    {latestBundle.steps.map((step) => (
-                      <li key={step.id || step.position} className="mono text-xs">
-                        {step.position + 1}. {step.action} {step.label || step.selector || ""}
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="mt-3 text-[11px] uppercase tracking-[0.14em] muted">Console</p>
-                  {latestBundle.consoleEvents.length === 0 ? <p className="mt-1 text-xs muted">None</p> : null}
-                  {latestBundle.consoleEvents.map((event) => (
-                    <p key={event.id} className="mono mt-1 text-xs text-[var(--danger)]">{event.level}: {event.message}</p>
-                  ))}
-                  <p className="mt-3 text-[11px] uppercase tracking-[0.14em] muted">Network</p>
-                  {latestBundle.networkEvents.length === 0 ? <p className="mt-1 text-xs muted">None</p> : null}
-                  {latestBundle.networkEvents.map((event) => (
-                    <p key={event.id} className="mono url-wrap mt-1 text-xs">
-                      {event.method} {event.url} → {event.status ?? "failed"}
-                    </p>
-                  ))}
-                </div>
+            <div className="px-4 py-5">
+              <div className="flex items-center justify-between"><p className="eyebrow">Projects</p><Link href="/app/projects/new" className="text-xs ice">New project ↗</Link></div>
+              <div className="mt-3 border-t border-[var(--line)]">
+                {projects?.map((project) => <Link key={project.id} href={`/app/projects/${project.id}`} className="flex items-center justify-between border-b border-[var(--line)] py-3 text-sm"><span>{project.name}</span><span className="muted">↗</span></Link>)}
               </div>
-            ) : null}
+            </div>
           </div>
           {latest && latestBundle ? (
             <aside className="rail px-4 py-4">
@@ -130,6 +121,7 @@ export default async function DashboardPage() {
           ) : null}
         </div>
       )}
+      <ReportPagination base="/app" filters={filters} total={reportCount ?? 0} />
     </div>
   );
 }

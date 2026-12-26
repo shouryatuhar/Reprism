@@ -1,20 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { FormEvent, Suspense, useState } from "react";
 import { AuthShell } from "@/components/auth-shell";
 import { Button, Input } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordForm() {
+  const params = useSearchParams();
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(params.has("error") ? "That reset link could not be used. Request a new one." : "");
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
     setError("");
+    setMessage("");
     const form = new FormData(event.currentTarget);
     const supabase = createClient();
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(String(form.get("email")), {
@@ -41,4 +44,8 @@ export default function ForgotPasswordPage() {
       <p className="mt-4 text-sm muted"><Link href="/login">Back to login</Link></p>
     </AuthShell>
   );
+}
+
+export default function ForgotPasswordPage() {
+  return <Suspense><ForgotPasswordForm /></Suspense>;
 }

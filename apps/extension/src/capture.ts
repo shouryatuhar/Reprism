@@ -2,6 +2,10 @@ import type { ConsoleEvent, NetworkEvent, ReproductionStep } from "@reprism/shar
 
 export type CaptureState = {
   recording: boolean;
+  ownerId?: string;
+  idempotencyKey?: string;
+  browserMetadata?: import("@reprism/shared").BrowserMetadata;
+  notice?: string;
   paused: boolean;
   tabId: number | null;
   startedAt: string | null;
@@ -11,7 +15,7 @@ export type CaptureState = {
   screenshots: { name: string; mimeType: "image/png"; dataUrl: string }[];
   pageUrl: string;
   marked: boolean;
-  pendingRequests: Record<string, { method: string; url: string; startedAt: number }>;
+
 };
 
 export const emptyCapture = (): CaptureState => ({
@@ -25,7 +29,7 @@ export const emptyCapture = (): CaptureState => ({
   screenshots: [],
   pageUrl: "",
   marked: false,
-  pendingRequests: {},
+
 });
 
 export function serializeCapture(state: CaptureState) {

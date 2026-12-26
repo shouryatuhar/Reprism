@@ -1,66 +1,38 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
+
+type Stage = "catalog" | "cart" | "failed";
+
 export function HeroDemo() {
+  const [stage, setStage] = useState<Stage>("catalog");
+  const [added, setAdded] = useState(false);
+  const steps = stage === "failed" ? 4 : stage === "cart" ? 3 : added ? 2 : 1;
+
   return (
-    <div className="liquid relative z-10 mt-3 overflow-hidden p-2 sm:mt-10 sm:p-5 md:p-7">
-      <div className="pointer-events-none absolute inset-y-8 left-[58%] hidden w-px bg-gradient-to-b from-transparent via-[var(--violet)] to-transparent opacity-50 lg:block" />
-      <div className="grid gap-3 lg:grid-cols-[1.2fr_0.8fr] lg:gap-4">
-        <div className="solid relative p-3 sm:p-5">
-          <div className="flex items-center gap-2 border-b border-[var(--line)] pb-2">
-            <span className="h-2 w-2 rounded-full bg-[var(--danger)]" />
-            <span className="h-2 w-2 rounded-full bg-[var(--ice)]" />
-            <span className="h-2 w-2 rounded-full bg-[var(--mint)]" />
-            <p className="mono ml-2 truncate text-[11px] ice">http://127.0.0.1:4173/checkout</p>
-          </div>
-          <div className="mt-2 flex items-end justify-between gap-3">
-            <h3 className="text-xl sm:text-3xl">Checkout</h3>
-            <p className="text-xs muted">Northline Supply</p>
-          </div>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <div className="border border-[var(--line)] bg-[var(--paper)] p-2 text-sm">Aurora desk lamp · 1</div>
-            <div className="border border-[var(--line)] bg-[var(--paper)] p-2 text-sm">Total · $48</div>
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <span className="btn-primary px-3 py-1.5 text-sm text-white">Pay now</span>
-            <span className="text-sm text-[var(--danger)]">Checkout failed (500)</span>
-          </div>
-          <div className="mt-2 grid gap-2 border-t border-[var(--line)] pt-2 sm:grid-cols-2">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.16em] muted">Console</p>
-              <p className="mono mt-1 text-xs text-[var(--danger)] sm:text-sm">error  Checkout failed 500</p>
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.16em] muted">Network</p>
-              <p className="mono mt-1 text-xs sm:text-sm">POST /api/checkout → 500 · 8ms</p>
-            </div>
+    <div className="hero-stage" aria-label="Interactive checkout failure preview">
+      <div className="hero-stage-top"><span className="mono">INTERACTIVE PREVIEW</span><span className="hero-rec"><i /> CAPTURING TAB</span></div>
+      <div className="hero-stage-grid">
+        <div className="mock-browser">
+          <div className="browser-chrome"><span className="traffic"><i /><i /><i /></span><span className="browser-address mono">northline.supply / {stage === "catalog" ? "catalog" : "checkout"}</span><span className="browser-lock">⌁</span></div>
+          <div className="shop-content">
+            <div className="shop-nav"><strong>NORTHLINE <span>SUPPLY</span></strong><span>Objects for the everyday.</span><button type="button" onClick={() => setStage("cart")}>Bag {added ? "· 1" : "· 0"}</button></div>
+            {stage === "catalog" ? (
+              <div className="shop-product"><div className="lamp-art" aria-hidden="true"><div className="lamp-shade" /><div className="lamp-stem" /><div className="lamp-base" /></div><div className="shop-product-copy"><span className="shop-kicker">DESK OBJECTS / 01</span><h3>Aurora desk lamp</h3><p>Soft light for the spaces where ideas take shape.</p><strong>$48.00</strong><button type="button" onClick={() => { setAdded(true); setStage("cart"); }}>Add to bag <span>↗</span></button></div></div>
+            ) : (
+              <div className="shop-checkout"><span className="shop-kicker">SECURE CHECKOUT</span><h3>Complete your order.</h3><div className="shop-order"><span>Aurora desk lamp <small>Qty 1</small></span><strong>$48.00</strong></div><div className="shop-order total"><span>Total</span><strong>$48.00</strong></div><button type="button" onClick={() => setStage("failed")}>Pay now <span>→</span></button>{stage === "failed" && <p className="shop-failure" role="status">Checkout failed (500). Please try again.</p>}</div>
+            )}
           </div>
         </div>
-
-        <div className="grid gap-3">
-          <div className="glass-thick p-3 sm:p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] uppercase tracking-[0.16em] muted">Recording</p>
-              <p className="text-xs mint">REC · selected tab</p>
-            </div>
-            <div className="mt-2 flex flex-nowrap gap-1 overflow-x-auto text-[11px] sm:text-xs">
-              <span className="btn shrink-0 px-2 py-1">Pause</span>
-              <span className="btn-primary shrink-0 px-2 py-1 text-white">Mark bug</span>
-              <span className="btn shrink-0 px-2 py-1">Screenshot</span>
-              <span className="btn shrink-0 px-2 py-1">Stop</span>
-            </div>
-          </div>
-          <div className="solid p-3 sm:p-4">
-            <p className="text-[10px] uppercase tracking-[0.16em] muted">Report assembling</p>
-            <h3 className="mt-1 text-lg sm:text-2xl">Checkout returns 500</h3>
-            <div className="mt-1 space-y-0.5 text-xs sm:text-sm">
-              <p className="mono">1. click Pay now</p>
-              <p className="mono">2. POST /api/checkout → 500</p>
-              <p className="mono">3. console error captured</p>
-            </div>
-            <p className="mt-2 text-xs muted">Expected 200 · Actual 500</p>
-          </div>
+        <div className="hero-evidence">
+          <div className="hero-evidence-heading"><span className="eyebrow">Live evidence preview</span><span className="mono">{String(steps).padStart(2, "0")} EVENTS</span></div>
+          <div className="hero-signal"><span className="signal-glyph">⌖</span><div><small>INTERACTION</small><p>{stage === "catalog" ? "Open catalog" : stage === "cart" ? "Open checkout" : "Submit Pay now"}</p></div><span className="mono signal-time">00:0{steps}</span></div>
+          {stage === "failed" ? <><div className="hero-signal failed"><span className="signal-glyph">!</span><div><small>NETWORK · 500</small><p className="mono">POST /api/checkout</p></div></div><div className="hero-signal failed"><span className="signal-glyph">›</span><div><small>CONSOLE ERROR</small><p className="mono">Checkout failed 500</p></div></div></> : <p className="hero-evidence-hint">Try the checkout to see how a failed request becomes a report.</p>}
+          <div className="hero-report"><span className="eyebrow">STRUCTURED REPORT</span><h3>Checkout returns 500</h3><div><span>Expected</span><strong>Order placed · 200</strong></div><div><span>Actual</span><strong className={stage === "failed" ? "danger" : ""}>{stage === "failed" ? "Checkout failed · 500" : "Waiting for failure"}</strong></div><Link href="/demo">Explore sample report <span>↗</span></Link></div>
         </div>
       </div>
+      <div className="hero-stage-foot"><span>01 / CAPTURE</span><span>02 / UNDERSTAND</span><span>03 / REPRODUCE</span><span>04 / VERIFY</span></div>
     </div>
   );
 }

@@ -48,6 +48,7 @@ export const VERIFICATION_STATUS_LABELS: Record<
 
 export const CONSOLE_LEVELS = ["error", "warning", "warn"] as const;
 
+export const MAX_REPORT_BYTES = 4_000_000;
 export const MAX_SCREENSHOT_BYTES = 1_500_000;
 export const MAX_SCREENSHOTS = 8;
 export const MAX_STEPS = 200;

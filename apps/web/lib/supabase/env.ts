@@ -5,5 +5,6 @@ export function getSupabasePublicEnv() {
 }
 
 export function getServiceRoleKey() {
-  return process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return key && !key.includes("replace-with") ? key : undefined;
 }

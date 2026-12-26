@@ -2,9 +2,11 @@ import {
   createReportSchema,
   sanitizeConsoleMessage,
   sanitizeUrl,
+  redactSecrets,
+  MAX_SCREENSHOT_BYTES,
   type CreateReportInput,
 } from "@reprism/shared";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ReprismClient } from "./supabase/database";
 
 function dataUrlToBuffer(dataUrl: string) {
   const match = dataUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/);
@@ -22,21 +24,7 @@ export function sanitizeReportInput(raw: unknown): CreateReportInput {
       url: sanitizeUrl(parsed.browserMetadata.url),
     },
     steps: parsed.steps.map((step) => ({
-      ...step,
-      url: step.url ? sanitizeUrl(step.url) : step.url,
-      metadata: step.metadata
-        ? Object.fromEntries(
-            Object.entries(step.metadata).filter(([key]) => {
-              const lower = key.toLowerCase();
-              return !(
-                lower.includes("value") ||
-                lower.includes("password") ||
-                lower.includes("token") ||
-                lower.includes("cookie")
-              );
-            }),
-          )
-        : step.metadata,
+      ...sanitizeStep(step),
     })),
     consoleEvents: parsed.consoleEvents.map((event) => ({
       ...event,
@@ -50,35 +38,64 @@ export function sanitizeReportInput(raw: unknown): CreateReportInput {
   };
 }
 
+export function sanitizeStep<T extends CreateReportInput["steps"][number]>(step: T) {
+  return {
+    ...step,
+    label: redactSecrets(step.label),
+    selector: redactSecrets(step.selector),
+    url: step.url ? sanitizeUrl(step.url) : step.url,
+    metadata: typeof step.metadata?.testid === "string"
+      ? { testid: redactSecrets(step.metadata.testid).slice(0, 512) }
+      : undefined,
+  };
+}
+
 export async function insertReport(
-  supabase: SupabaseClient,
+  supabase: ReprismClient,
   userId: string,
   input: CreateReportInput,
 ) {
-  const { data: existing } = await supabase
-    .from("reports")
-    .select("id")
-    .eq("author_id", userId)
-    .eq("idempotency_key", input.idempotencyKey)
-    .maybeSingle();
-  if (existing?.id) return { id: existing.id as string, duplicate: true };
+  const existing = await supabase.from("reports").select("id")
+    .eq("author_id", userId).eq("idempotency_key", input.idempotencyKey).maybeSingle();
+  if (existing.error) throw new Error("Could not check for an existing report.");
+  if (existing.data) return { id: existing.data.id, duplicate: true };
 
-  const { data: project } = await supabase
-    .from("projects")
-    .select("id")
-    .eq("id", input.projectId)
-    .maybeSingle();
-  if (!project) {
-    const error = new Error("Project not found");
-    (error as Error & { status: number }).status = 404;
-    throw error;
+  const project = await supabase.from("projects").select("id").eq("id", input.projectId).maybeSingle();
+  if (project.error) throw new Error("Could not load the project.");
+  if (!project.data) throw Object.assign(new Error("Project not found."), { status: 404 });
+
+  const reportId = crypto.randomUUID();
+  const shots = input.screenshots.map((shot, index) => {
+    const { buffer, mime } = dataUrlToBuffer(shot.dataUrl);
+    if (mime !== shot.mimeType || !buffer.length || buffer.byteLength > MAX_SCREENSHOT_BYTES) {
+      throw new Error("Invalid screenshot or screenshot exceeds 1.5 MB.");
+    }
+    const extension = mime.split("/")[1];
+    return { buffer, mime_type: mime, storage_path: `${userId}/${reportId}/${index}.${extension}` };
+  });
+
+  const bucket = supabase.storage.from("attachments");
+  const staged: string[] = [];
+  async function discardStagedFiles() {
+    if (staged.length) {
+      const { error } = await bucket.remove(staged);
+      if (error) console.error("Could not remove staged screenshots", error.message);
+    }
   }
 
-  const { data: report, error } = await supabase
-    .from("reports")
-    .insert({
+  for (const shot of shots) {
+    staged.push(shot.storage_path);
+    const { error } = await bucket.upload(shot.storage_path, shot.buffer, { contentType: shot.mime_type });
+    if (error) {
+      await discardStagedFiles();
+      throw new Error("Could not upload screenshots. Retry the report.");
+    }
+  }
+
+  const { data, error } = await supabase.rpc("submit_report", {
+    report_id: reportId,
+    payload: {
       project_id: input.projectId,
-      author_id: userId,
       idempotency_key: input.idempotencyKey,
       title: input.title,
       description: input.description,
@@ -88,105 +105,52 @@ export async function insertReport(
       page_url: input.pageUrl,
       browser_metadata: input.browserMetadata,
       scenario: input.scenario ?? { kind: "manual" },
-    })
-    .select("id")
-    .single();
-  if (error || !report) throw error || new Error("Failed to create report");
-
-  if (input.steps.length) {
-    const { error: stepError } = await supabase.from("reproduction_steps").insert(
-      input.steps.map((step) => ({
-        report_id: report.id,
-        position: step.position,
-        action: step.action,
-        selector: step.selector,
-        label: step.label,
-        url: step.url,
-        timestamp: step.timestamp,
-        metadata: step.metadata,
+      steps: input.steps.map(({ metadata: _metadata, ...step }) => step),
+      console_events: input.consoleEvents,
+      network_events: input.networkEvents.map(({ durationMs, ...event }) => ({
+        ...event, duration_ms: durationMs ?? null,
       })),
-    );
-    if (stepError) throw stepError;
+      attachments: shots.map(({ storage_path, mime_type }) => ({ storage_path, mime_type })),
+    },
+  });
+  if (error || !data) {
+    // A transport error may arrive after commit. Keep files when the outcome is unknown.
+    if (error?.code && !error.code.startsWith("08")) await discardStagedFiles();
+    throw new Error("Could not save the report. Retry to check whether it was saved.");
   }
-
-  if (input.consoleEvents.length) {
-    const { error: consoleError } = await supabase.from("console_events").insert(
-      input.consoleEvents.map((event) => ({
-        report_id: report.id,
-        level: event.level === "warn" ? "warning" : event.level,
-        message: event.message,
-        timestamp: event.timestamp,
-        source: event.source,
-      })),
-    );
-    if (consoleError) throw consoleError;
-  }
-
-  if (input.networkEvents.length) {
-    const { error: networkError } = await supabase.from("network_events").insert(
-      input.networkEvents.map((event) => ({
-        report_id: report.id,
-        method: event.method,
-        url: event.url,
-        status: event.status,
-        duration_ms: event.durationMs ?? null,
-        timestamp: event.timestamp,
-        failed: event.failed,
-      })),
-    );
-    if (networkError) throw networkError;
-  }
-
-  for (const [index, shot] of input.screenshots.entries()) {
-    const { mime, buffer } = dataUrlToBuffer(shot.dataUrl);
-    if (buffer.byteLength > 1_500_000) {
-      throw new Error("Screenshot exceeds size limit");
-    }
-    const path = `${userId}/${report.id}/${index}-${shot.name || "screenshot.png"}`;
-    const { error: uploadError } = await supabase.storage
-      .from("attachments")
-      .upload(path, buffer, { contentType: mime, upsert: true });
-    if (uploadError) throw uploadError;
-    const { error: attachError } = await supabase.from("attachments").insert({
-      report_id: report.id,
-      storage_path: path,
-      mime_type: mime,
-      kind: "screenshot",
-    });
-    if (attachError) throw attachError;
-  }
-
-  return { id: report.id as string, duplicate: false };
+  if (data !== reportId) await discardStagedFiles();
+  return { id: data, duplicate: data !== reportId };
 }
 
-export async function loadReportBundle(supabase: SupabaseClient, reportId: string) {
+export async function loadReportBundle(supabase: ReprismClient, reportId: string) {
   const { data: report, error } = await supabase.from("reports").select("*").eq("id", reportId).maybeSingle();
-  if (error || !report) return null;
-  const [{ data: steps }, { data: consoleEvents }, { data: networkEvents }, { data: attachments }, { data: shares }, { data: runs }, { data: project }] =
-    await Promise.all([
-      supabase.from("reproduction_steps").select("*").eq("report_id", reportId).order("position"),
-      supabase.from("console_events").select("*").eq("report_id", reportId).order("timestamp"),
-      supabase.from("network_events").select("*").eq("report_id", reportId).order("timestamp"),
-      supabase.from("attachments").select("*").eq("report_id", reportId),
-      supabase.from("share_links").select("id, created_at, revoked_at").eq("report_id", reportId).order("created_at", { ascending: false }),
-      supabase.from("verification_runs").select("*").eq("report_id", reportId).order("created_at", { ascending: false }),
-      supabase.from("projects").select("id, name").eq("id", report.project_id).maybeSingle(),
-    ]);
+  if (error) throw new Error("Could not load the report.");
+  if (!report) return null;
+  const [steps, consoleEvents, networkEvents, attachments, runs, project] = await Promise.all([
+    supabase.from("reproduction_steps").select("*").eq("report_id", reportId).order("position"),
+    supabase.from("console_events").select("*").eq("report_id", reportId).order("timestamp"),
+    supabase.from("network_events").select("*").eq("report_id", reportId).order("timestamp"),
+    supabase.from("attachments").select("*").eq("report_id", reportId),
+    supabase.from("verification_runs").select("*").eq("report_id", reportId).order("created_at", { ascending: false }),
+    supabase.from("projects").select("id, name").eq("id", report.project_id).maybeSingle(),
+  ]);
+  if ([steps, consoleEvents, networkEvents, attachments, runs, project].some((result) => result.error)) {
+    throw new Error("Could not load the report evidence.");
+  }
 
   const signed = [];
-  for (const attachment of attachments || []) {
+  for (const attachment of attachments.data || []) {
     const { data } = await supabase.storage.from("attachments").createSignedUrl(attachment.storage_path, 60 * 30);
     signed.push({ ...attachment, url: data?.signedUrl ?? null });
   }
 
   return {
     report,
-    project,
-    steps: steps || [],
-    consoleEvents: consoleEvents || [],
-    networkEvents: networkEvents || [],
+    project: project.data,
+    steps: steps.data || [],
+    consoleEvents: consoleEvents.data || [],
+    networkEvents: networkEvents.data || [],
     attachments: signed,
-    shares: shares || [],
-    runs: runs || [],
+    runs: runs.data || [],
   };
 }

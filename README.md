@@ -1,203 +1,142 @@
 # Reprism
 
-Every bug has a story. Reproduce it.
+Reprism turns a recording from a Chrome tab into a private bug report. A report can include a timeline, browser metadata, console warnings and errors, failed requests, and reviewed screenshots. Project owners can edit and filter reports, share them with a revocable link, and export them as Markdown, JSON, or a GitHub issue draft.
 
-Capture what happened. Understand why. Prove the fix.
+The landing page includes an interactive checkout failure preview. The report workspace places reproduction steps beside the evidence viewer and environment controls. Desktop and mobile captures are available in [design-review](design-review/after), with the earlier UI in [before](design-review/before).
 
-Reprism records a bug on a selected browser tab during an explicit session, stores a structured report, and lets you view, share, export, and verify it.
+## Local setup
 
-## Features
+Use Node.js 22 or newer, pnpm 10, Chrome 118 or newer, Docker, and Supabase CLI v3. The public site and its sample report also run without Supabase.
 
-- Chrome extension capture: clicks, navigation, form submits, console errors/warnings, failed requests, screenshots, browser metadata
-- Structured reports with expected/actual behavior, severity, and status
-- Authenticated dashboard, projects, report viewer and editor
-- Unguessable share links with revocation
-- Markdown, JSON, and GitHub issue draft URL export
-- Local demo target with a deliberate checkout failure
-- Playwright verification for the supported demo scenario
-
-## Architecture
-
-TypeScript monorepo (pnpm + Turborepo).
-
-- `apps/web` — Next.js App Router, route handlers, Supabase Auth
-- `apps/extension` — Manifest V3 via WXT
-- `apps/demo-target` — local buggy shop
-- `packages/shared` — Zod schemas, sanitization, export helpers
-- `packages/test-runner` — Playwright verification
-- `supabase` — migrations, RLS, storage policies
-
-See `ARCHITECTURE.md`.
-
-## Stack
-
-Next.js, React, Tailwind, Supabase Auth/Postgres/Storage, WXT, Playwright, Vitest.
-
-## Structure
-
-```
-apps/web
-apps/extension
-apps/demo-target
-packages/shared
-packages/test-runner
-supabase/migrations
-```
-
-## Prerequisites
-
-- Node.js 22+
-- pnpm 10+
-- Docker (for local Supabase)
-- Chrome or Chromium
-- Supabase CLI
-
-On some Linux VMs, Docker bridge forwarding is blocked by `iptables-legacy` (`FORWARD` policy `DROP`). If `supabase start` fails with a database timeout, run `sudo iptables-legacy -P FORWARD ACCEPT` and retry.
-
-## Install
+From the repository root:
 
 ```bash
-pnpm install
-```
-
-## Environment variables
-
-Copy `.env.example` values into `apps/web/.env.local` and `apps/extension/.env`.
-
-| Name | Where | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | web | Supabase API URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | Public anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | web server only | Share-page lookup and account deletion |
-| `NEXT_PUBLIC_APP_URL` | web | Public app origin |
-| `DEMO_TARGET_ORIGIN` | web | Authorized verification origin |
-| `VITE_SUPABASE_URL` | extension | Supabase API URL |
-| `VITE_SUPABASE_ANON_KEY` | extension | Public anon key |
-| `VITE_APP_URL` | extension | Dashboard/API origin |
-
-Never commit real secrets. Never put the service-role key in the extension.
-
-If these variables are missing, the marketing site still builds. Auth, dashboard, uploads, and sharing stay blocked until Supabase is configured.
-
-## Supabase setup
-
-```bash
+pnpm install --frozen-lockfile
 supabase start
 supabase status
+cp apps/web/.env.example apps/web/.env.local
+cp apps/extension/.env.example apps/extension/.env
 ```
 
-Copy the API URL, anon key, and service role key into the env files above. Local defaults:
+Fill both env files using the API URL and public key printed by Supabase. Copy the service role key into the web env file only. Use `http://127.0.0.1:3000` for both app URL settings and visit that same address throughout the email confirmation or password reset flow.
 
-- API: `http://127.0.0.1:54321`
-- Studio: `http://127.0.0.1:54323`
-- Mailpit: `http://127.0.0.1:54324`
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Web | Supabase project API URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Web | Supabase publishable or legacy anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Web server | Supabase secret or legacy service role key for shared reports and account deletion |
+| `NEXT_PUBLIC_APP_URL` | Web | Canonical web origin used to create share links |
+| `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | Web | Set to `true` after the Google provider is configured |
+| `GITHUB_REPO_URL` | Web | Optional default GitHub repository URL for issue drafts |
+| `DEMO_TARGET_ORIGIN` | Web server | Loopback demo origin, defaults to `http://127.0.0.1:4173` |
+| `REPRISM_VERIFY_DEMO` | Web server | Optional. Set to `0` to disable browser verification on a Node host |
+| `VITE_SUPABASE_URL` | Extension | Same Supabase API URL as the web app |
+| `VITE_SUPABASE_ANON_KEY` | Extension | Same public key as the web app |
+| `VITE_APP_URL` | Extension | Web app origin for projects and report submission |
+| `VITE_DEMO_TARGET_ORIGIN` | Extension | Set to the same origin as `DEMO_TARGET_ORIGIN` if using a different demo port |
 
-Migrations live in `supabase/migrations`. `supabase start` applies them. The `attachments` bucket is private. Storage policies allow a user to read and write only objects under `{user_id}/`. Profile pictures use `{user_id}/avatar` in that bucket. No schema change is required.
+Keep secret keys in server environment variables. Keep local env files out of source control.
 
-## Auth, email, and Google
-
-Auth routes: `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email`, `/auth/callback`. `/reset` redirects to `/forgot-password`.
-
-Local email confirmation and password reset messages go to Mailpit at `http://127.0.0.1:54324`. After `supabase start`, open that inbox to confirm a new account or finish a reset.
-
-Callback URLs to allow in Supabase Auth:
-
-- Local: `http://127.0.0.1:3000/auth/callback` and `http://localhost:3000/auth/callback`
-- Production: `https://<your-domain>/auth/callback`
-
-Google OAuth is implemented with `signInWithOAuth`, but it is not enabled until you add credentials:
-
-1. Create a Google OAuth client.
-2. Set the authorized redirect URI to `http://127.0.0.1:54321/auth/v1/callback` locally, or `https://<project-ref>.supabase.co/auth/v1/callback` in production.
-3. Set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`.
-4. Set `[auth.external.google] enabled = true` in `supabase/config.toml`, then restart Supabase.
-
-Until those credentials exist, the Google button shows that Google sign-in is not configured. Do not treat Google login as working before that setup.
-
-Production email delivery also needs a real SMTP provider in the hosted Supabase project. Local delivery uses Mailpit only.
-
-## Run
+Run the demo and web servers in separate terminals:
 
 ```bash
-pnpm install
-supabase start
-pnpm --filter @reprism/demo-target dev
-pnpm --filter @reprism/web dev
+pnpm dev:demo
 ```
 
-- Web: http://127.0.0.1:3000
-- Demo target: http://127.0.0.1:4173
+```bash
+pnpm dev:web
+```
 
-Root `pnpm dev` starts workspace dev tasks, including the demo target and web app. Start Supabase separately.
+- [Reprism web app](http://127.0.0.1:3000)
+- [Static sample report](http://127.0.0.1:3000/demo)
+- [Demo shop](http://127.0.0.1:4173)
+- [Supabase Studio](http://127.0.0.1:54323)
+- [Mailpit for confirmation and reset emails](http://127.0.0.1:54324)
 
-## Extension
+`supabase start` applies migrations on a fresh local stack. On an existing stack, run `supabase db push` with CLI v3 to apply pending migrations locally without resetting data. The migrations create the private `attachments` bucket, restrict objects to the user’s path, create profiles when users sign up, and enforce project ownership through Row Level Security. Typed web access lives in `apps/web/lib/supabase/database.ts`.
+
+## Record and submit
 
 ```bash
 pnpm --filter @reprism/extension build
 ```
 
-1. Open `chrome://extensions`
-2. Enable Developer mode
-3. Load unpacked: `apps/extension/.output/chrome-mv3`
+1. Create an account in the web app, confirm the Mailpit email, and create a project.
+2. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked**, and choose `apps/extension/.output/chrome-mv3`. Rebuild and reload the extension after changing its env file.
+3. Sign in with the same email and password in the extension. If you signed up with Google, set a password in Reprism **Settings** first.
+4. Open the demo shop. Start recording on that tab, add the Aurora desk lamp, open the cart, proceed to checkout, and click **Pay now**. Checkout returns HTTP 500.
+5. In the extension, click **Mark bug**. Use **Screenshot** to attach a picture if useful, then stop. Review and remove evidence as needed. Pick the project, fill in expected and actual behavior, and submit. Open the submitted report.
+6. Use the report page to edit, share, export, or verify. Reports start private. A share link can expire and can be revoked. Copy the share link when creating it because only its hash is stored. GitHub export opens a draft for you to review and submit.
 
-Sign in with the same account as the dashboard. Create a project first. Open the demo target, start recording, reproduce checkout, mark the bug, review screenshots, submit.
+Recordings and drafts stay in the Chrome profile until you submit or discard them. Retry a failed submission from the existing draft so it reuses the submission ID. The report endpoint accepts up to 4 MB of JSON, including encoded screenshots. Each screenshot can be up to 1.5 MB.
 
-The debugger permission is used only during a recording session to read console errors and failed requests. Chrome shows a debug banner while it is attached. Typed values and passwords are not recorded.
+### Extension permissions
 
-## Verification
+| Permission | Purpose |
+| --- | --- |
+| `storage` | Persists the extension session and draft text. Evidence is stored locally in IndexedDB. |
+| `tabs` and `activeTab` | Identify the selected tab and track navigation within that recording. |
+| `debugger` | Collects console warnings and errors, failed request metadata, and user requested screenshots. Chrome displays a banner while attached. |
+| `scripting` and host access | Runs interaction capture on HTTP and HTTPS pages, masks standard form controls for screenshots, and permits calls to the configured Reprism and Supabase origins. |
 
-Start the demo target, then from a signed-in report click Verify. The runner opens only `http://127.0.0.1:4173`.
+Capture stores selectors and actions without reading form field values, headers, cookies, or request bodies. It redacts recognized secrets from console and URL evidence. Screenshots can still include sensitive text rendered by the page, so review them before uploading. If DevTools prevents debugger attachment, close it and use **Reconnect**. Chrome can restrict capture on certain pages and frames.
 
-Expected checkout status is 200. The unfixed demo returns 500, so a run fails with that evidence.
+## Verify the demo checkout
 
-To fix the demo bug and rerun successfully:
-
-```bash
-DEMO_CHECKOUT_FIXED=1 pnpm --filter @reprism/demo-target dev
-```
-
-Then run verification again. Arbitrary recordings are not replayed. Manual scenarios are stored as unsupported.
-
-```bash
-pnpm verify:demo
-```
-
-## Tests
-
-```bash
-pnpm test
-pnpm typecheck
-pnpm lint
-pnpm build
-```
-
-Install Playwright Chromium once if needed:
+Install Playwright Chromium on the machine running Node and the demo shop:
 
 ```bash
 pnpm --filter @reprism/test-runner exec playwright install chromium
 ```
 
-## Root commands
+Select **Verify** on a report recorded at the local demo shop. The runner performs the checkout in Chromium, checks the HTTP response and visible result, captures console errors, and saves the outcome to report history. With the intentional bug, expect a failed run with HTTP 500. To verify a fix, stop the demo server and restart it in fixed mode:
 
-- `pnpm install`
-- `pnpm dev`
-- `pnpm build`
-- `pnpm lint`
-- `pnpm typecheck`
-- `pnpm test`
+```bash
+DEMO_CHECKOUT_FIXED=1 pnpm dev:demo
+```
 
-## Deployment
+Rerun verification from the same report. A successful checkout returns HTTP 200 and displays **Order placed**. The CLI can run the same scenario and print JSON without saving to a report:
 
-Do not treat this README as a publish step.
+```bash
+pnpm verify:demo
+```
 
-- Vercel: set the web env vars, root `apps/web`, and keep `SUPABASE_SERVICE_ROLE_KEY` server-only.
-- Supabase: apply `supabase/migrations`, confirm the private `attachments` bucket and RLS policies, set Auth site URL to the deployed origin.
-- Chrome Web Store: `pnpm --filter @reprism/extension build`, zip `apps/extension/.output/chrome-mv3`, upload manually. This repository does not publish the extension.
+Automatic verification supports only this built-in scenario against a server-configured loopback origin. Reports for other sites can record an unsupported result. Vercel hosts the web app, but the demo browser runner requires a Node host with Chromium and the demo shop on the same machine.
 
-## Known limitations
+## Production configuration
 
-- Automated verification supports the local demo checkout scenario only.
-- Console and network capture require the debugger permission and can conflict with open DevTools.
-- Service worker suspension can pause a session; resume from the popup.
-- Share pages need the service-role key on the server.
-- Local Supabase requires Docker.
+1. For an existing hosted Supabase project, review the migrations and apply them with the Supabase CLI. [Supabase CLI migration reference](https://supabase.com/docs/reference/cli/supabase-db-push)
+
+   ```bash
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase db push --remote --dry-run
+   supabase db push --remote
+   ```
+
+2. In Supabase Auth, enable the email provider and email confirmation. Set the Site URL to the deployed app origin. Add `https://YOUR_WEB_HOST/auth/callback` to allowed redirects. Configure custom SMTP and review the confirmation and recovery templates. The default PKCE email links are meant to open in the browser that requested them. For cross browser links, the callback also accepts a Supabase `token_hash` with type `email` or `recovery` when the email templates provide it. [Redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls) · [Production SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp)
+3. To enable Google OAuth, configure the Google provider in Supabase and add `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` as the authorized redirect URI in Google. Set `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` before building the web app. For a local provider, use `http://127.0.0.1:54321/auth/v1/callback`, set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` for the CLI, enable the Google provider in `supabase/config.toml`, and restart the local stack.
+4. For Vercel, use the Next.js preset with `apps/web` as Root Directory and enable access to source outside that directory so pnpm can resolve the workspace packages. Set the web variables before building and set `REPRISM_VERIFY_DEMO=0` on Vercel. Keep the private bucket private and confirm the migrations are applied. [Vercel monorepo configuration](https://vercel.com/docs/monorepos)
+5. Build the extension with the hosted public Supabase settings and the deployed web origin. The generated Chrome MV3 folder can be loaded unpacked or packaged for distribution. It contains public configuration only.
+
+## Developer commands
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm test
+```
+
+### Chrome end-to-end test
+
+With local Supabase, Mailpit, and the Reprism web app running, install Playwright Chromium and build the configured extension as above. Leave the demo port free so the test can start and restart the shop in both checkout modes.
+
+```bash
+pnpm --filter @reprism/test-runner test:e2e
+```
+
+The test creates a local account, confirms it through Mailpit, records a bug in the real Chrome extension, submits and retries the report, checks anonymous sharing and revocation, and verifies the broken and fixed checkout. Chromium uses a disposable profile. The local test account and report remain in Supabase for inspection.
+
+For alternate loopback ports, set `REPRISM_E2E_APP_URL` and `REPRISM_E2E_DEMO_ORIGIN` when starting the test. Match those origins in the web and extension env files before starting the app and building the extension. Add the alternate app callback URL to local Supabase Auth.
+
+The pnpm workspace contains the Next.js app, WXT extension, local demo shop, shared schemas and export helpers, Playwright runner, and Supabase migrations. See [ARCHITECTURE.md](ARCHITECTURE.md) for data flow.

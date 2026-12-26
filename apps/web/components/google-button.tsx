@@ -7,6 +7,8 @@ export function GoogleButton({ next = "/app" }: { next?: string }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
+  if (process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED !== "true") return null;
+
   async function start() {
     setPending(true);
     setError("");

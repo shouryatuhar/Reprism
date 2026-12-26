@@ -1,41 +1,34 @@
-"use client";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Card } from "@/components/ui";
+import { VerifyButton } from "@/components/verify-button";
+import { uuid } from "@/lib/http";
+import { createServerSupabase } from "@/lib/supabase/server";
 
-import { useParams } from "next/navigation";
-import { useState } from "react";
-import { Button, Card } from "@/components/ui";
+export default async function VerifyPage({ params }: { params: Promise<{ reportId: string }> }) {
+  const { reportId } = await params;
+  if (!uuid.safeParse(reportId).success) notFound();
+  const supabase = await createServerSupabase();
+  const { data: report, error } = await supabase.from("reports").select("title, scenario").eq("id", reportId).maybeSingle();
+  if (error) throw new Error("Could not load the report.");
+  if (!report) notFound();
 
-export default function VerifyPage() {
-  const { reportId } = useParams<{ reportId: string }>();
-  const [result, setResult] = useState<any>(null);
-  const [pending, setPending] = useState(false);
-
-  async function run() {
-    setPending(true);
-    const res = await fetch(`/api/reports/${reportId}/verify`, { method: "POST" });
-    setResult(await res.json());
-    setPending(false);
-  }
-
+  const supported = report.scenario?.kind === "demo-checkout";
+  const available = !process.env.VERCEL && process.env.REPRISM_VERIFY_DEMO !== "0";
   return (
-    <div className="space-y-4">
+    <div className="max-w-2xl space-y-4">
+      <Link href={`/app/reports/${reportId}`} className="text-sm ice">Back to {report.title} and run history</Link>
       <h1 className="text-2xl font-semibold">Verification</h1>
       <Card>
         <p className="text-sm muted">
-          Automated runs open only the authorized local demo at http://127.0.0.1:4173.
-          Arbitrary recordings are not replayed. Manual scenarios stay unsupported.
-          No user JavaScript is executed. Results are stored with real evidence.
+          {supported
+            ? available
+              ? "Playwright opens the local demo shop, attempts checkout, and checks the response, browser errors, and displayed result."
+              : "Demo verification requires a Node host with Chromium and the demo shop running on the same machine."
+            : "This report uses a manual scenario. Only the demo checkout can run automatically."}
         </p>
-        <Button className="mt-4" onClick={run} disabled={pending}>
-          {pending ? "Running…" : "Run supported scenario"}
-        </Button>
+        {(!supported || available) && <VerifyButton reportId={reportId} supported={supported} />}
       </Card>
-      {result ? (
-        <Card>
-          <h2 className="font-medium">{result.status || result.error}</h2>
-          <p className="mt-2 text-sm">{result.summary}</p>
-          <pre className="mt-3 overflow-auto text-xs">{JSON.stringify(result, null, 2)}</pre>
-        </Card>
-      ) : null}
     </div>
   );
 }

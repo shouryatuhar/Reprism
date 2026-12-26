@@ -37,14 +37,14 @@ export const reproductionStepSchema = z.object({
   selector: z.string().max(512).optional().nullable(),
   label: z.string().max(240).optional().nullable(),
   url: z.string().max(2048).optional().nullable(),
-  timestamp: z.string().max(40),
+  timestamp: z.string().datetime({ offset: true }),
   metadata: z.record(z.unknown()).optional().nullable(),
 });
 
 export const consoleEventSchema = z.object({
   level: z.enum(CONSOLE_LEVELS),
   message: z.string().max(4000),
-  timestamp: z.string().max(40),
+  timestamp: z.string().datetime({ offset: true }),
   source: z.string().max(512).optional().nullable(),
 });
 
@@ -53,7 +53,7 @@ export const networkEventSchema = z.object({
   url: z.string().max(2048),
   status: z.number().int().nullable(),
   durationMs: z.number().nonnegative().nullable().optional(),
-  timestamp: z.string().max(40),
+  timestamp: z.string().datetime({ offset: true }),
   failed: z.boolean().default(true),
 });
 
@@ -66,7 +66,7 @@ export const screenshotInputSchema = z.object({
 export const createReportSchema = z.object({
   idempotencyKey: z.string().min(8).max(80),
   projectId: z.string().uuid(),
-  title: z.string().min(1).max(MAX_TITLE_LENGTH),
+  title: z.string().trim().min(1).max(MAX_TITLE_LENGTH),
   description: z.string().max(MAX_TEXT_LENGTH).default(""),
   expected: z.string().max(MAX_TEXT_LENGTH).default(""),
   actual: z.string().max(MAX_TEXT_LENGTH).default(""),
@@ -89,7 +89,7 @@ export const createReportSchema = z.object({
 });
 
 export const updateReportSchema = z.object({
-  title: z.string().min(1).max(MAX_TITLE_LENGTH).optional(),
+  title: z.string().trim().min(1).max(MAX_TITLE_LENGTH).optional(),
   description: z.string().max(MAX_TEXT_LENGTH).optional(),
   expected: z.string().max(MAX_TEXT_LENGTH).optional(),
   actual: z.string().max(MAX_TEXT_LENGTH).optional(),
@@ -99,8 +99,8 @@ export const updateReportSchema = z.object({
 });
 
 export const createProjectSchema = z.object({
-  name: z.string().min(1).max(80),
-  url: z.string().max(2048).optional().nullable(),
+  name: z.string().trim().min(1).max(80),
+  url: z.string().trim().max(2048).url().refine((value) => /^https?:\/\//i.test(value)).optional().nullable(),
   description: z.string().max(2000).optional().nullable(),
 });
 

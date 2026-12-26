@@ -1,9 +1,7 @@
-export function toExportReport(bundle: {
-  report: any;
-  steps: any[];
-  consoleEvents: any[];
-  networkEvents: any[];
-}) {
+import { browserMetadataSchema, type ExportableReport } from "@reprism/shared";
+import type { loadReportBundle } from "./reports";
+
+export function toExportReport(bundle: NonNullable<Awaited<ReturnType<typeof loadReportBundle>>>): ExportableReport {
   return {
     title: bundle.report.title,
     description: bundle.report.description,
@@ -13,7 +11,7 @@ export function toExportReport(bundle: {
     status: bundle.report.status,
     pageUrl: bundle.report.page_url,
     createdAt: bundle.report.created_at,
-    browserMetadata: bundle.report.browser_metadata || {},
+    browserMetadata: browserMetadataSchema.safeParse(bundle.report.browser_metadata).data ?? {},
     steps: bundle.steps.map((step) => ({
       position: step.position,
       action: step.action,

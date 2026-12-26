@@ -59,6 +59,9 @@ importers:
       '@reprism/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@reprism/test-runner':
+        specifier: workspace:*
+        version: link:../../packages/test-runner
       '@supabase/ssr':
         specifier: ^0.7.0
         version: 0.7.0(@supabase/supabase-js@2.121.0)
@@ -77,6 +80,9 @@ importers:
       next:
         specifier: ^15.5.4
         version: 15.5.31(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      playwright:
+        specifier: ^1.55.0
+        version: 1.66.1
       react:
         specifier: ^19.1.1
         version: 19.3.1

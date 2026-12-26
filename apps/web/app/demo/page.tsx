@@ -1,4 +1,5 @@
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import Link from "next/link";
 import { Card } from "@/components/ui";
 
 export default function DemoPage() {
@@ -9,7 +10,7 @@ export default function DemoPage() {
         <p className="text-sm accent">Seeded demo · no account required</p>
         <h1 className="mt-2 text-3xl font-semibold">Checkout returns 500</h1>
         <p className="mt-2 muted">
-          This is a static example of a Reprism report. Signed-in dashboards read live database rows.
+          A sample report for the intentionally broken checkout in the local demo shop.
         </p>
         <div className="mt-8 grid gap-4">
           <Card>
@@ -20,7 +21,7 @@ export default function DemoPage() {
           <Card>
             <h2 className="font-medium">Steps</h2>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
-              <li>Open http://127.0.0.1:4173</li>
+              <li><Link href="http://127.0.0.1:4173" className="ice">Open the local demo shop</Link></li>
               <li>Add Aurora desk lamp</li>
               <li>Open cart, then checkout</li>
               <li>Submit Pay now</li>

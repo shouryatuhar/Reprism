@@ -49,6 +49,11 @@ export function ReportView({ bundle, publicView = false, actions }: { bundle: Bu
   const { report } = bundle;
   const meta: Partial<BrowserMetadata> = browserMetadataSchema.safeParse(report.browser_metadata).data ?? {};
   const [pane, setPane] = useState<(typeof panes)[number]>("screenshots");
+  const [copied, setCopied] = useState("");
+  const [selectedStep, setSelectedStep] = useState<number | null>(null);
+  async function copyEvidence(kind: string, value: string) {
+    try { await navigator.clipboard.writeText(value); setCopied(kind); } catch { setCopied("Select the evidence text to copy it."); }
+  }
   const verified = report.status === "verified";
   const showConsole = pane === "all" || pane === "console";
   const showNetwork = pane === "all" || pane === "network";
@@ -73,8 +78,8 @@ export function ReportView({ bundle, publicView = false, actions }: { bundle: Bu
           <p className="eyebrow">Reproduction timeline</p>
           <ol className="mt-3 space-y-3 text-sm">
             {bundle.steps.map((step) => (
-              <li key={step.id || step.position} className="report-step">
-                <p><span className="mono step-number">{String(step.position + 1).padStart(2, "0")}</span><strong className="capitalize">{step.action}</strong></p>
+              <li key={step.id || step.position} className={`report-step ${selectedStep === step.position ? "selected-step" : ""}`}>
+                <p><span className="mono step-number">{String(step.position + 1).padStart(2, "0")}</span><button type="button" className="timeline-select capitalize" aria-pressed={selectedStep === step.position} onClick={() => { setSelectedStep(step.position); setPane("all"); }}>{step.action}</button></p>
                 <p className="mono url-wrap text-[11px] muted">{step.label || step.selector || step.url || "Browser interaction"}</p>
                 <p className="mono text-[11px] muted">{formatTime(step.timestamp)}</p>
               </li>
@@ -99,6 +104,7 @@ export function ReportView({ bundle, publicView = false, actions }: { bundle: Bu
             ))}
           </div>
           <div className="solid mt-3 p-3">
+            {copied ? <p role="status" className="text-xs muted">{copied === "console" || copied === "network" ? "Evidence copied." : copied}</p> : null}
             {pane === "all" ? (
               <div className="mb-3 border-b border-[var(--line)] pb-3">
                 <p className="text-[11px] uppercase tracking-[0.14em] muted">Event log</p>
@@ -123,7 +129,7 @@ export function ReportView({ bundle, publicView = false, actions }: { bundle: Bu
             ) : null}
             {showConsole ? (
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] muted">Console</p>
+                <div className="flex items-center justify-between"><p className="text-[11px] uppercase tracking-[0.14em] muted">Console</p><button type="button" className="evidence-copy" onClick={() => copyEvidence("console", bundle.consoleEvents.map((event) => `${event.level}: ${event.message}`).join("\n"))}>{copied === "console" ? "Copied ✓" : "Copy console"}</button></div>
                 <ul className="mt-2 space-y-1 text-sm">
                   {bundle.consoleEvents.length === 0 ? <li className="muted">None</li> : null}
                   {bundle.consoleEvents.map((event) => (
@@ -134,7 +140,7 @@ export function ReportView({ bundle, publicView = false, actions }: { bundle: Bu
             ) : null}
             {showNetwork ? (
               <div className={showConsole ? "mt-3 border-t border-[var(--line)] pt-3" : ""}>
-                <p className="text-[11px] uppercase tracking-[0.14em] muted">Network</p>
+                <div className="flex items-center justify-between"><p className="text-[11px] uppercase tracking-[0.14em] muted">Network</p><button type="button" className="evidence-copy" onClick={() => copyEvidence("network", bundle.networkEvents.map((event) => `${event.method} ${event.url} → ${event.status ?? "failed"}`).join("\n"))}>{copied === "network" ? "Copied ✓" : "Copy requests"}</button></div>
                 <ul className="mt-2 space-y-1 text-sm">
                   {bundle.networkEvents.length === 0 ? <li className="muted">None</li> : null}
                   {bundle.networkEvents.map((event) => (

@@ -20,13 +20,13 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Reprism — Every bug has a story. Reproduce it.",
-  description: "Capture what happened. Understand why. Prove the fix.",
+  title: "Reprism — Give bugs a better backstory",
+  description: "Turn browser bugs into actionable reports. Explore the public playground or run the full workflow locally.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark ${display.variable} ${ui.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${ui.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

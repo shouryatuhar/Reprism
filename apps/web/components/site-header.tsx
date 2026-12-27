@@ -8,7 +8,7 @@ import { githubRepoUrl } from "@/lib/utils";
 
 export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
-  const repository = githubRepoUrl();
+  const repository = githubRepoUrl() || "https://github.com/shouryatuhar/Reprism";
 
   return (
     <header className="sticky top-0 z-30 px-3 pt-3">
@@ -62,7 +62,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
 }
 
 export function SiteFooter() {
-  const repository = githubRepoUrl();
+  const repository = githubRepoUrl() || "https://github.com/shouryatuhar/Reprism";
   return (
     <footer className="mt-16 px-4 py-10 text-sm muted">
       <div className="page-shell flex flex-wrap justify-between gap-4">

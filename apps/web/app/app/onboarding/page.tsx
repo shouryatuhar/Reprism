@@ -9,7 +9,8 @@ export default async function OnboardingPage() {
 
   return (
     <div className="max-w-2xl space-y-4">
-      <h1 className="text-2xl font-semibold">Record your first bug</h1>
+      <h1 className="text-2xl font-semibold">Give your first bug a backstory.</h1>
+      <p className="text-sm muted">This is the real local workflow. Want a quick look first? <Link href="/demo" className="accent">Explore the no-setup playground ↗</Link></p>
       <Card>
         <h2 className="font-medium">Choose a project</h2>
         <p className="mt-2 text-sm muted">{count ? "Your workspace has a project ready for reports." : "Create a project to organize reports for one site or product."}</p>

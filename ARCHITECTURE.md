@@ -2,6 +2,10 @@
 
 TypeScript monorepo. pnpm workspaces and Turborepo. No microservices.
 
+## Public portfolio mode
+
+`apps/web/public/portfolio` is a standalone HTML/CSS/JS walkthrough. `scripts/build-portfolio.mjs` copies only this directory into `dist/portfolio`. It makes no API calls. The Next.js home and sample routes embed the same page in a titled, full-window iframe, keeping the local authenticated application independent. The public sample share uses a URL fragment and no private token. The paid beta plan is archived.
+
 ## Packages
 
 | Path | Role |

@@ -1,0 +1,30 @@
+# After approving publication, copy to .github/workflows/portfolio-pages.yml.
+# Enable GitHub Actions as the Pages source in repository Settings first.
+name: Publish portfolio playground
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-portfolio.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/portfolio
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+const base = new URL(process.env.REPRISM_PORTFOLIO_URL || 'http://127.0.0.1:4200');
+assert.ok(['localhost', '127.0.0.1'].includes(base.hostname), 'Only run this test against local static hosting');
+const output = fileURLToPath(new URL('../../../docs/portfolio/', import.meta.url));
+await mkdir(output, { recursive: true });
+const browser = await chromium.launch({headless: true});
+try {
+  for (const [name, width, height] of [['desktop',1440,1000],['mobile',390,844]]) {
+    const page = await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'});
+    const errors = [], requests = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      requests.push(url.href);
+      if (url.origin !== base.origin) return route.abort();
+      return route.continue();
+    });
+    const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name+' horizontal overflow');
+    await page.goto(base.href);
+    await page.getByRole('heading',{name:/Stop sending/}).waitFor();
+    assert.equal(await page.getByRole('button',{name:/Add to bag/}).isDisabled(),true);
+    await noOverflow();
+    await page.screenshot({path:output+`public-${name}.png`,fullPage:true});
+    await page.getByRole('button',{name:'Start sample recording',exact:true}).click();
+    await page.getByRole('button',{name:/Add to bag/}).click();
+    await page.getByRole('button',{name:'Pay now →',exact:true}).click();
+    await page.getByText('Something went wrong. Checkout failed (500).').waitFor();
+    await page.getByRole('button',{name:/Build the sample report/}).click();
+    await page.getByRole('img',{name:/Screenshot of the local demo/}).waitFor();
+    assert.equal(await page.locator('#count').textContent(),'4 events');
+    await page.getByRole('tab',{name:/Console/}).click();
+    assert.match(await page.locator('#evidence pre').textContent(),/Checkout failed 500/);
+    await page.getByRole('tab',{name:/Network/}).click();
+    assert.match(await page.locator('#evidence pre').textContent(),/POST https:\/\/northline.example/);
+    await page.locator('[data-event="3"]').click();
+    assert.equal(await page.locator('[data-tab="network"]').getAttribute('aria-selected'),'true');
+    await page.getByRole('button',{name:'↗ Share sample report',exact:true}).click();
+    const share = await page.locator('#share-url').inputValue();
+    const guest = await browser.newPage();
+    await guest.goto(share);
+    await guest.locator('#report').waitFor({state:'visible'});
+    await guest.close();
+    await page.getByRole('button',{name:/Apply the demo fix/}).click();
+    await page.getByRole('button',{name:'Run sample verification ✓',exact:true}).click();
+    await page.getByText('✓ Verified in simulation',{exact:true}).waitFor();
+    assert.equal(await page.locator('.verification li').count(),2);
+    await noOverflow();
+    await page.screenshot({path:output+`verification-${name}.png`,fullPage:true});
+    await page.getByRole('tab',{name:'Screenshot',exact:true}).click();
+    await page.locator('#report').screenshot({path:output+`sample-report-${name}.png`});
+    await page.getByRole('button',{name:'Toggle dark theme'}).click();
+    await page.screenshot({path:output+`dark-${name}.png`});
+    await page.getByRole('button',{name:'↻ Start over',exact:true}).click();
+    assert.equal(await page.locator('#report').isHidden(),true);
+    assert.equal(await page.locator('#count').textContent(),'0 events');
+    assert.equal(await page.getByRole('button',{name:'Start sample recording',exact:true}).isEnabled(),true);
+    assert.equal(errors.length,0,errors.join('\n'));
+    assert.ok(requests.every(url=>new URL(url).origin===base.origin),'Demo must have no external service requests');
+    await page.close();
+  }
+  console.log('Passed: standalone desktop/mobile demo, event capture simulation, evidence tabs, timeline, share deep link, fix, verification history, reset, dark theme, no horizontal overflow or backend requests.');
+} finally { await browser.close(); }

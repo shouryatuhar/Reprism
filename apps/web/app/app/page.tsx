@@ -34,8 +34,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <div className="workspace flex flex-col">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] muted">Debugging workspace</p>
-          <h1 className="text-2xl">Reports</h1>
+          <p className="text-[11px] uppercase tracking-[0.16em] muted">Your workspace</p>
+          <h1 className="text-2xl">Recent bug reports</h1>
         </div>
         <p className="mono text-xs muted">
           {projectResult.count ?? 0} projects · {reportCount ?? 0} {filtering ? "matching reports" : "reports"} · {openResult.count ?? 0} open
@@ -62,7 +62,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   </p>
                 </div>
                 <p className="mt-1 text-xs muted">
-                  {projectName.get(report.project_id) || "—"} · {SEVERITY_LABELS[report.severity as keyof typeof SEVERITY_LABELS]} · expected {report.expected || "—"} · actual {report.actual || "—"}
+                  {projectName.get(report.project_id) || "—"} · {SEVERITY_LABELS[report.severity as keyof typeof SEVERITY_LABELS]} severity · {new Date(report.created_at).toLocaleDateString()}
                 </p>
                 <p className="mono url-wrap mt-1 text-[11px] ice">{report.page_url}</p>
               </Link>
@@ -94,27 +94,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   <p className="mt-1 text-sm">{latest.actual || "None"}</p>
                 </div>
               </div>
-              <div className="mt-4">
-                <p className="text-[11px] uppercase tracking-[0.14em] muted">Timeline</p>
-                <ol className="mt-2 space-y-1 text-sm">
-                  {latestBundle.steps.map((step) => (
-                    <li key={step.id || step.position} className="mono text-xs">
-                      {step.position + 1}. {step.action} {step.label || step.selector || ""}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <div className="solid mt-4 p-3">
-                <p className="text-[11px] uppercase tracking-[0.14em] muted">Evidence</p>
-                {latestBundle.consoleEvents.map((event) => (
-                  <p key={event.id} className="mono mt-2 text-xs text-[var(--danger)]">{event.level}: {event.message}</p>
-                ))}
-                {latestBundle.networkEvents.map((event) => (
-                  <p key={event.id} className="mono url-wrap mt-1 text-xs">{event.method} {event.url} → {event.status ?? "failed"}</p>
-                ))}
-                {latestBundle.consoleEvents.length === 0 && latestBundle.networkEvents.length === 0 ? (
-                  <p className="mt-2 text-xs muted">No console or network evidence</p>
-                ) : null}
+              <div className="mt-5 border-t border-[var(--line)] pt-4">
+                <p className="eyebrow">Ready to explore</p>
+                <p className="mt-2 text-sm muted">{latestBundle.steps.length} steps · {latestBundle.attachments.length} screenshots · {latestBundle.consoleEvents.length} console events · {latestBundle.networkEvents.length} requests</p>
+                <p className="mt-2 text-sm muted">Open the report to follow the timeline, inspect evidence, and share the context.</p>
               </div>
               <Link href={`/app/reports/${latest.id}`} className="btn mt-4 inline-flex">Open report</Link>
             </aside>

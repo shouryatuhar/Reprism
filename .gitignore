@@ -8,10 +8,8 @@ coverage
 playwright-report
 test-results
 *.log
-.env
-.env.local
-.env.*.local
-!.env.example
+.env*
+!**/.env.example
 .DS_Store
 *.tsbuildinfo
 .vercel
@@ -21,3 +19,14 @@ apps/web/.data
 apps/extension/.output
 apps/extension/dist
 .pnpm-store
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.sqlite*
+*.dump
+*.bak
+*.har
+recordings/
+screenshots/

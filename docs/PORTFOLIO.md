@@ -28,13 +28,9 @@ The Next.js home and /demo embed that same self-contained page in a full-window,
 
 ## Publication: GitHub Pages
 
-Nothing has been deployed. When you choose to publish:
+The active [Pages workflow](../.github/workflows/portfolio-pages.yml) builds only `dist/portfolio` with Node 22 and deploys it on pushes to `main` or a manual run. Its GitHub Actions are pinned to reviewed release commits and its token has only `contents: read`, `pages: write`, and `id-token: write`. It does not install dependencies, expose environment variables, or publish the Next.js app.
 
-1. Commit the completed source to the public GitHub repository. The Pages workflow must be on its default branch for the manual Actions button to appear.
-2. In repository Settings → Pages, choose GitHub Actions as the source.
-3. Copy [pages-workflow.yml.example](pages-workflow.yml.example) to `.github/workflows/portfolio-pages.yml`. This is a manual-trigger template, not active configuration. It checks out the repo, installs Node 22, runs `node scripts/build-portfolio.mjs`, and uploads `dist/portfolio` with `actions/upload-pages-artifact`. Grant only `contents: read`, `pages: write`, and `id-token: write`; deploy with `actions/deploy-pages` using the `github-pages` environment. Pin reviewed action revisions when creating the workflow.
-4. Commit and push the workflow to the default branch, then open Actions → Publish portfolio playground → Run workflow after approving publication. The expected project URL is https://shouryatuhar.github.io/Reprism/ (only valid after deployment).
-5. Visit the nested URL, complete the demo, open its share link in a private window, and check mobile layout and image loading.
+In repository Settings → Pages, select **GitHub Actions** as the source if it is not already selected. Check the workflow run at Actions → Publish portfolio playground. The project URL is https://shouryatuhar.github.io/Reprism/. Visit that nested URL, complete the demo, open its sample share link in a private window, and check mobile layout and image loading. If Pages is not enabled, the workflow remains committed but the site will not be live until the repository setting is changed and the workflow reruns.
 
 GitHub Pages is free for public repositories on GitHub Free: https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages
 

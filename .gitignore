@@ -30,3 +30,4 @@ apps/extension/dist
 *.har
 recordings/
 screenshots/
+release/

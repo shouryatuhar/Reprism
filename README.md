@@ -17,6 +17,8 @@ Open **http://127.0.0.1:4200**. No package install, env file, login, or Supabase
 
 [Free publication instructions](docs/PORTFOLIO.md) · [Testing and visual checks](docs/portfolio/VALIDATION.md) · [60–90 second video plan](docs/PORTFOLIO.md#demo-video-plan-6090-seconds)
 
+The public playground is deployed through the [GitHub Pages workflow](.github/workflows/portfolio-pages.yml) at [shouryatuhar.github.io/Reprism](https://shouryatuhar.github.io/Reprism/) when Pages is enabled. The [Chrome Web Store draft](docs/CHROME_WEB_STORE.md) documents the separate extension package and its remaining hosted-backend blocker.
+
 ## What the local app actually does
 
 - Explicit selected-tab recording: interaction timeline, console warnings/errors, failed request metadata, browser environment and screenshots you review.

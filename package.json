@@ -12,7 +12,9 @@
     "dev:demo": "pnpm --filter @reprism/demo-target dev",
     "dev:extension": "pnpm --filter @reprism/extension dev",
     "verify:demo": "pnpm --filter @reprism/test-runner verify:demo",
-    "build:portfolio": "node scripts/build-portfolio.mjs"
+    "build:portfolio": "node scripts/build-portfolio.mjs",
+    "build:store-preview": "node scripts/package-extension.mjs --preview",
+    "build:store": "node scripts/package-extension.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.8",

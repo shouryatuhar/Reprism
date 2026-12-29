@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Privacy · Reprism</title>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    .privacy-page{max-width:820px;margin:3rem auto 6rem;padding:0 1.25rem;line-height:1.65}
+    .privacy-page h1{font-size:clamp(2rem,5vw,3.5rem);margin:0 0 1rem}
+    .privacy-page h2{font-size:1.35rem;margin:2.5rem 0 .5rem}
+    .privacy-page p,.privacy-page li{max-width:72ch}
+    .privacy-page ul{padding-left:1.4rem}
+  </style>
+</head>
+<body>
+  <header class="nav"><a class="brand" href="./index.html"><span class="logo">◇</span> reprism</a><nav><a href="./index.html">Back to playground</a></nav></header>
+  <main class="privacy-page">
+    <span class="eyebrow">PRIVACY</span>
+    <h1>What Reprism captures</h1>
+    <p>The public playground is a simulation. It does not record your browser, use a backend, or send report data to us. Its sample share link contains no private token. Only your theme preference may be saved in this browser.</p>
+    <h2>Chrome extension</h2>
+    <p>The extension starts recording only when you select a tab and press Start. While that recording is active it can save click and submit selectors, navigation URLs, timestamps, browser and viewport details, console errors and warnings, failed request metadata, and screenshots you choose to take. Chrome shows a debugger banner while the extension is attached. The extension keeps a draft in your Chrome profile until you submit or discard it.</p>
+    <p>It does not intentionally collect form field values, request or response bodies, cookies, or authentication headers. It masks standard form fields when taking screenshots and removes recognized secrets from URLs and console messages. These protections are best effort: a page can still display sensitive information in a screenshot or message. Review and remove evidence before submitting or sharing.</p>
+    <h2>Accounts and reports</h2>
+    <p>When configured against a Reprism web application, the extension signs you in through Supabase Auth. The web app receives your account identity, chosen project, report text, and evidence only when you submit a report. Supabase hosts authentication, database records, and private screenshot storage for that application. Reports are private by default. You can create an expiring share link, revoke links, delete reports, and delete your account data in the web app.</p>
+    <p>No advertising, sale of report data, or third-party analytics is included in this project. Automatic browser verification is limited to the controlled demo checkout on a locally configured server; it does not run on arbitrary websites.</p>
+    <h2>Current availability</h2>
+    <p>The working application currently runs locally. A hosted Supabase project and web application have not been configured for the Chrome Web Store release. Do not install a preview ZIP expecting cloud report submission.</p>
+    <p>Questions or deletion requests: open an issue at <a href="https://github.com/shouryatuhar/Reprism/issues">the Reprism repository</a>.</p>
+  </main>
+</body>
+</html>

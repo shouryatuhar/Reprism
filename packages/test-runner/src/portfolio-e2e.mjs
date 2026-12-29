@@ -21,6 +21,8 @@ try {
     const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name+' horizontal overflow');
     await page.goto(base.href);
     await page.getByRole('heading',{name:/Stop sending/}).waitFor();
+    assert.match(await page.locator('#local-link').getAttribute('href'), /^https:\/\/github\.com\/shouryatuhar\/Reprism#local-setup$/);
+    assert.match(await page.locator('a[href="./privacy.html"]').getAttribute('href'), /^\.\/privacy\.html$/);
     assert.equal(await page.getByRole('button',{name:/Add to bag/}).isDisabled(),true);
     await noOverflow();
     await page.screenshot({path:output+`public-${name}.png`,fullPage:true});

@@ -8,9 +8,10 @@ import { serializeCapture } from "../../src/capture";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnon = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const appUrl = import.meta.env.VITE_APP_URL || DEFAULT_APP_ORIGIN;
-const demoOrigin = import.meta.env.VITE_DEMO_TARGET_ORIGIN || DEFAULT_DEMO_ORIGIN;
-const configured = supabaseUrl && supabaseAnon && !supabaseAnon.startsWith("replace-with");
+const storeBuild = import.meta.env.MODE === "store";
+const appUrl = import.meta.env.VITE_APP_URL || (storeBuild ? "" : DEFAULT_APP_ORIGIN);
+const demoOrigin = storeBuild ? "" : (import.meta.env.VITE_DEMO_TARGET_ORIGIN || DEFAULT_DEMO_ORIGIN);
+const configured = Boolean(supabaseUrl && supabaseAnon && appUrl && !supabaseAnon.startsWith("replace-with"));
 const supabase = configured ? createClient(supabaseUrl, supabaseAnon, {
   auth: {
     persistSession: true,
@@ -213,7 +214,9 @@ export default function App() {
       <main>
         {heading}
         <div className="section panel">
-          {!supabase ? <p>Configure the extension’s Supabase URL and public key, then rebuild it.</p>
+          {!supabase ? <p>{storeBuild
+            ? "This preview is not connected. A hosted Reprism app and Supabase project are required before store release."
+            : "Configure the extension’s Supabase URL and public key, then rebuild it."}</p>
           : initializing ? <p>Loading session…</p>
           : <>
               <p className="panel-eyebrow">YOUR WORKSPACE</p><h2>Sign in to capture.</h2>
